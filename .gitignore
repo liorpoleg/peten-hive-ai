@@ -31,7 +31,12 @@ id_ed25519*
 # archives (avoid accidentally committing built image/package archives)
 *.tar.gz
 *.tgz
-*.zip
+
+# Yarn Berry's zero-installs package cache - not needed when the deployment
+# target can resolve dependencies normally from package.json/yarn.lock
+# (e.g. has access to a package registry/mirror). Pre-built Docker images
+# already contain whatever was installed at build time regardless.
+/hive/frontend/.yarn/cache/
 
 # dependency / build artifacts
 node_modules/

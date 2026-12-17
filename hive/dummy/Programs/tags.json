@@ -1,18 +1,18 @@
 [
     {
         "name": "A",
-        "color": ""
+        "color": "#FF5733"
     },
     {
         "name": "B",
-        "color": ""
+        "color": "#33A1FF"
     },
     {
         "name": "C",
-        "color": ""
+        "color": "#33FF57"
     },
     {
         "name": "\u05de\u05d9\u05d5\u05d7\u05d3",
-        "color": ""
+        "color": "#FFC300"
     }
 ]
