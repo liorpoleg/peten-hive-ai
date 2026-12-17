@@ -1,0 +1,82 @@
+# FS Structure
+
+## Intro
+
+One of the cool features of Hive, is that it saves course data to the filesystem.
+This is essential for knowledge preservation. Your DB won't last till next year, (nor
+would you want it to - it has all your student's information!). But everything else
+like subjects, exercises, queues? Next years need that!
+
+Instead of importing and exproting data all the time, Hive consistantly saves all
+this inter-year data to its filesystem. Some of this saving is done the moment you
+edit something, and some is done every weekend early in the morning.
+
+It is important to note that Hive does not read back this data during a year (it's
+complicated to sync to disks, we have dbs for that) - with the exception of exercise
+preview, download and patbas. Only when a new course object (Program, Subject, Module
+or Exercie) is created, does hive check if a matching folder exists and tries to load
+it.
+
+## The Basic Structure
+
+In general, course objects are represented as folders, so a basic course is:
+
+```
+Program -> Subject -> Module -> Exercise
+```
+
+A sample exercise path, then, could be:
+
+```
+Example Program -> A. Subject -> 01 - Module -> 01 - Exercise
+```
+
+In this example, `A` is the symbol of the subject, and `01` is the order of the
+exercise and module.
+
+Within the exercise folder, you can set up a file for the preview (`Hanich.pdf`) and
+folders for exercise files (`01 - Hanich`) and patbas files (`02 - PATBAS`). These
+folders will be zipped and downloadable from hive.
+
+Note that unlike everything else, these files are read from disk every time you
+access them by hive.
+
+Hive also sprinkles in a bunch of JSON files with all its data (queues, tags etc.) -
+you should not need to touch these.
+
+## Customizing
+
+But where can you save documentation about the exercises? What about summaries? The
+following parameters allow you to customize this hierarchy to fit the rest of your
+course's file structure.
+
+```
+HIVE_PROGRAM_METADATA_SUBDIRECTORY=""
+HIVE_SUBJECT_METADATA_SUBDIRECTORY=""
+HIVE_MODULE_METADATA_SUBDIRECTORY=""
+
+HIVE_PROGRAM_SUBJECTS_SUBDIRECTORY=""
+HIVE_SUBJECT_MODULES_SUBDIRECTORY=""
+HIVE_MODULE_EXERCISES_SUBDIRECTORY=""
+HIVE_MODULE_LECTURES_SUBDIRECTORY=""
+HIVE_EXERCISE_FILES_SUBDIRECTORY=""
+
+HIVE_EXERCISE_PATBAS_PATH="02 - PATBAS"
+HIVE_EXERCISE_HANICH_PATH="01 - Hanich"
+HIVE_EXERCISE_PREVIEW_PATH="hanich.pdf"
+HIVE_EXERCISE_MD_FOLDER_PATH="00 - Preview"
+HIVE_EXERCISE_MD_FILE_PATH="hanich.md"
+```
+
+For example, some courses have a folder called `01 - Subjects` as
+`HIVE_PROGRAM_SUBJECTS_SUBDIRECTORY`.
+
+In such courses, an exercise path would be:
+
+```
+Example Program -> 01 - Subjects -> A. Subject -> 01 - Module -> 01 - Exercise
+```
+
+These can be configured to your liking to get your course's file system structure.
+The only requirement is to be consistant, e.g. if you use the example above, _all
+subjects in all programs_ must be under a `01 - Subjects` folder.

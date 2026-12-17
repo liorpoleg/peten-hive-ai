@@ -1,0 +1,16 @@
+apiVersion: 1
+
+providers:
+  - name: "Hive"
+    disableDeletion: true
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /dashboards
+      foldersFromFilesStructure: true
+  - name: "User Dashboards"
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /user-dashboards
+      foldersFromFilesStructure: true

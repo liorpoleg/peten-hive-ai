@@ -1,0 +1,38 @@
+# editors
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea*
+*.swp
+*~
+*.bak
+
+# build / cache
+.cache/
+**/.history
+
+# os files
+.DS_Store
+Thumbs.db
+
+# environment files
+.env
+.env.*
+!.env.example
+.envrc
+
+# python venv link
+.venv
+
+# sensitive files
+*.pem
+
+# hive data (host-mounted volumes)
+/media/
+/db/
+/profiles/
+
+# Claude Code
+**/.claude/*

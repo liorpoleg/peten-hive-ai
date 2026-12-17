@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="3236" height="1154" viewBox="0 0 3236 1154" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <path d="M10 10 H 3230 V 1144 H 10 Z" fill="none" stroke="black"/>
+  <path d="M100 100 C 200 200, 300 100, 400 200 S 600 300, 700 200" fill="none" stroke="red"/>
+  <path d="M1500 500 Q 1600 600, 1700 500 T 1900 500" fill="none" stroke="blue"/>
+  <circle cx="800" cy="800" r="100" fill="green"/>
+  <ellipse cx="2500" cy="300" rx="200" ry="100" fill="purple"/>
+</svg>

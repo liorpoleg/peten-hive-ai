@@ -1,0 +1,243 @@
+/***************/
+/** Variables **/
+/***************/
+:root {
+  --hs-header-text: "";
+  --hs-font: "Open Sans Variable";
+  --hs-logo: url("/static/slides/Logo.svg");
+  --hs-accent-color: #266183;
+  --hs-background-logo: url("/static/slides/BackgroundLogo.svg");
+  --r-main-font: var(--hs-font);
+  --r-heading-font: var(--hs-font);
+  --r-heading2-size: 2em;
+  --r-heading3-size: 1.6em;
+  --r-heading4-size: 1.3em;
+}
+
+.reveal.hive,
+.reveal.hive.rtl {
+  /*************************/
+  /** Reveal RTL Override **/
+  /*************************/
+  .slides,
+  .slides h1,
+  .slides h2,
+  .slides h3,
+  .slides h4,
+  .slides h5,
+  .slides h6 {
+    font-family: var(--hs-font);
+    direction: initial;
+  }
+
+  ol,
+  ul,
+  li,
+  p,
+  .column {
+    text-align: start;
+  }
+
+  ul {
+    display: block;
+  }
+
+  /*************/
+  /** Styling **/
+  /*************/
+
+  /** Header **/
+  .md-header::before {
+    content: var(--hs-header-text);
+    display: block;
+    margin: 0 auto;
+    text-align: center;
+    font-size: 1.5rem;
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    top: -1.5%;
+  }
+
+  /** Background **/
+  /** This is applied to all slides that are not title slides **/
+  &:not(:has(section.present h1)) .slide-background-content {
+    background-image: var(--hs-background-logo);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position-x: 0;
+  }
+
+  /** Titles **/
+  h1,
+  h2,
+  h3 {
+    margin: 0 auto 1rem auto;
+    padding: 2rem 0;
+    background-color: var(--hs-accent-color);
+    color: white;
+    width: 90%;
+  }
+
+  /** Spacing **/
+  .slides > section {
+    height: 100%;
+    position: absolute;
+
+    & > div {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+      margin-top: 1rem;
+    }
+  }
+
+  ul {
+    display: block;
+    padding: 1rem 10%;
+  }
+
+  p {
+    padding: 0 10%;
+    max-height: 100%;
+    min-height: 0;
+    flex-shrink: 1;
+  }
+
+  pre {
+    width: 80%;
+  }
+
+  /** Images **/
+  img.framed {
+    height: 50%;
+    height: 10em;
+    object-fit: cover;
+    border-radius: 1em;
+  }
+
+  p:has(img) {
+    flex-shrink: 2;
+    text-align: center;
+  }
+
+  p:has(img.framed) {
+    padding: 0;
+  }
+
+  /** Quotes **/
+
+  blockquote {
+    p {
+      width: 100%;
+    }
+    em {
+      display: block;
+      opacity: 0.75;
+      padding: 0 1em;
+      text-align: end;
+      font-size: 0.75em;
+
+      &:before {
+        content: "- ";
+      }
+    }
+  }
+
+  /*************/
+  /** Columns **/
+  /*************/
+
+  .column-wrapper {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-around;
+    padding: 0 10% 3rem 10%;
+    flex-grow: 2;
+
+    .column {
+      flex-basis: 100%;
+      padding: 0 1rem 2rem 1rem;
+      display: flex;
+      flex-direction: column;
+      max-height: 100%;
+      position: relative;
+      margin-top: 1rem;
+      justify-content: start;
+    }
+  }
+
+  /******************/
+  /** Title Slides **/
+  /******************/
+
+  .slides section:has(h1),
+  .slides section:has(h2) {
+    /** Layout **/
+    h1,
+    h2 {
+      margin: 10rem auto 2rem auto;
+    }
+
+    /** Logo **/
+    h1::before {
+      background-image: var(--hs-logo);
+      background-size: contain;
+      bottom: 2rem;
+      left: calc(50% - 7.5rem);
+      position: absolute;
+      height: 15rem;
+      width: 15rem;
+      content: "";
+    }
+
+    /** Subtitle **/
+    p,
+    ul,
+    ol {
+      text-align: center;
+    }
+  }
+  /******************/
+  /** Agenda Slide **/
+  /******************/
+
+  .column-wrapper:has(.column h3) {
+    height: 100%;
+    padding: 0;
+
+    &:not(&:has(img.framed)) .column {
+      justify-content: center;
+    }
+
+    .column {
+      text-align: unset;
+
+      &:has(h3) {
+        p,
+        ol,
+        ul {
+          text-align: center;
+        }
+      }
+    }
+
+    h3 {
+      position: relative;
+      background: none;
+      align-items: center;
+
+      &::before {
+        content: "";
+        background-color: var(--hs-accent-color);
+        position: absolute;
+        top: 0;
+        height: 100%;
+        width: 200vw;
+        left: 0;
+        z-index: -1;
+      }
+    }
+  }
+}

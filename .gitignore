@@ -1,0 +1,66 @@
+# secrets / credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+*.ppk
+
+# dumps / databases
+*.sql
+*.dump
+*.sql.gz
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+
+# runtime/host-mounted data (defense in depth - components also ignore these locally)
+/hive/db/
+/hive/media/
+/hive/metrics/data/
+/hive/profiles/
+
+# archives (avoid accidentally committing built image/package archives)
+*.tar.gz
+*.tgz
+*.zip
+
+# dependency / build artifacts
+node_modules/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.pyc
+dist/
+build/
+*.egg-info/
+
+# vite build scratch files
+vite.config.*.timestamp-*.mjs
+.vite_cache/
+
+# editors / OS
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+**/.claude/settings.local.json

@@ -1,0 +1,145 @@
+# Hive’s Development Setup
+
+Hive is a comprehensive course managing platform built Typescript and Python using
+the frameworks Vite and Django for the front and back end respectively, while the DB
+used is PostgreSql.
+
+With Hive, educators can effortlessly design and manage adaptable courses tailor-made
+to each student's unique needs and abilities.
+
+Hive empowers educators with the ability to review tasks and reassign them, while
+also having the ability to monitor students activity in real-time, enabling them to
+dynamically adjust course parameters and content to optimize student learning.
+
+In this documentation, we will learn about Hive’s file system, how its code structure
+is built and how to develop features for it.
+
+## Installation
+
+Hive can be set up in development mode. The development system maps the repo from the
+host to the guest to make development easy!
+
+**_Note that development mode requires a working internet connection_**
+
+### Technologies
+
+The backend (`core`) uses:
+
+- [Django](https://www.djangoproject.com/) as the main framework
+- [DRF](https://www.django-rest-framework.org/) to make it restful
+- [django-filter](https://django-filter.readthedocs.io/en/stable/) to allow front end
+  filtering
+- [drf-spectacular](https://drf-spectacular.readthedocs.io/en/latest/) to generate
+  the SwaggerUI and schemas for the frontend code generation
+- [gunicorn](https://gunicorn.org/) as its internal server
+- [celery](https://docs.celeryq.dev/en/stable/) for tasks, communicating with Django
+  over the redis cache
+
+The backend has a custom wrapper around DRF that adds support for clearance levels -
+Hanich, Checker, Segel, and Admin. Except for that, the stack is pretty standard.
+
+The frontend uses:
+
+- [Typescript](https://www.typescriptlang.org/) for all code
+- [Yarn](https://yarnpkg.com/) ([pnp](https://yarnpkg.com/features/pnp) enabled) as
+  its package manager
+- [React](https://reactjs.org/) for logic
+- [vite](https://vitejs.dev/) as the build system
+- [TanStack Router](https://tanstack.com/router/latest) for routing
+- [MUI](https://mui.com/) for the UI
+- [Redux](https://redux.js.org/) for tiny bits of global state
+- [dnd kit](https://dndkit.com/) for drag and drop
+- [formik](https://formik.org/) for forms
+- [TanStack Query](https://tanstack.com/query/latest) for interfacing with the
+  backend
+- [orval](https://orval.dev/) for generating react query hooks dynamically based on
+  the backend's schema
+- [fullcalendar](https://fullcalendar.io/) for the calendar
+
+### Dependencies
+
+It is recommended to set up a
+[virtual env](https://docs.python.org/3/tutorial/venv.html) (or e.g.
+[vf](https://virtualfish.readthedocs.io/en/latest/install.html) if you are using
+Fish) for python, make sure your virtual environment is “.venv “, otherwise, git will
+not ignore it and the files inside it.
+
+> When using `uv`, this all happens auto-magically 🪄
+
+1. Hive's development environment assumes your IDE is
+   [VScode](https://code.visualstudio.com/).
+2. [Python](https://www.python.org/downloads/) (see `core/pyproject.toml` for
+   version)
+3. [NodeJS](https://nodejs.org/en/download/package-manager/current)
+4. [UV](https://docs.astral.sh/uv/getting-started/installation/) (python package
+   management)
+5. [Yarn](https://yarnpkg.com/getting-started/install) (or with your
+   [package](https://formulae.brew.sh/formula/yarn)
+   [manager](https://linuxize.com/post/how-to-install-yarn-on-ubuntu-20-04/))
+6. [Postgres](https://www.postgresql.org/download/) and
+   [Psycopg2](https://www.psycopg.org/docs/install.html)
+7. [Docker](https://www.docker.com/) (Docker Desktop if you prefer a GUI)
+8. [Git](https://git-scm.com/)
+9. The latest base images and dependencies files from your release artifacts.
+
+### Setting Up The Environment
+
+Clone the repository and install all the dependencies for the project on host (so
+that VScode can find them, and so that pre-commit hooks work), as well as pre-commit
+itself.
+
+Open up a terminal and load the 2 tar.gz files (The command should look similar to:
+docker load -i &lt;filename>), this loads the images into docker and makes them
+available to use later on.
+
+### VSCode
+
+Open the file Hive.code-workspace in VSCode to launch the project correctly. Install
+all the recommended extensions.
+
+Make sure to set VSCode to use the
+[project's typescript](https://yarnpkg.com/getting-started/editor-sdks#vscode) - it
+is already installed, so:
+
+1. Press ctrl+shift+p in a TypeScript file
+2. Choose "Select TypeScript Version"
+3. Pick "Use Workspace Version" (from the frontend workspace)
+
+Then from Hive’s root folder, run:
+
+```sh
+cd core
+uv sync
+cd ..
+uv run pre-commit install
+```
+
+### Running
+
+First, build dependencies. Every time a package is added or a base dockerfile
+changes, this should be run again.
+
+```sh
+./manage_hive.py --env dev build_deps
+```
+
+In the first run ONLY, run the following command:
+
+```sh
+./manage_hive.py --env dev init
+```
+
+In general, hive does not need to be rebuilt or restarted when changing files in
+development mode, but when needed, hive is run and rebuilt automatically as follows:
+
+```sh
+./manage_hive.py --env dev start
+```
+
+**_That’s it! Hive’s development environment should be up and running._**
+
+As for updating, it is nearly the same as in production:
+
+```sh
+./manage_hive.py --env dev update
+```

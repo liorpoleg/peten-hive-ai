@@ -1,0 +1,186 @@
+# Hive AI sidecar overlay.
+#
+# HISTORICAL NOTE, corrected 2026-08-20. This file and images/nginx/sites-enabled/ai.conf
+# were once the only two files the AI branch added, and no upstream file was modified.
+# That invariant was retired between 35aef26 and 279ff88: Hive now carries 14 modified
+# upstream files, two migrations (autocheck/0003, course/0036) and a new Exercise field.
+# See handoff.md "Amendment 2026-08-20". Bringing the stack up without this file still
+# leaves nginx unaware of /ai/ -- ai.conf is only mounted here -- but the core changes
+# are present either way, so the branch is no longer trivially rebasable onto main.
+#
+#   dev:  docker compose -f docker-compose.yaml -f docker-compose.override.yaml -f docker-compose.ai.yaml up -d
+#   prod: docker compose -f docker-compose.yaml -f docker-compose.ai.yaml up -d
+#
+
+
+x-ai-env-file: &ai_env_file
+  env_file:
+    - path: .env
+      required: true
+    - path: .env.override
+      required: false
+    # AI-only settings live in their own append-only file; .env is never edited.
+    - path: .env.ai
+      required: false
+
+services:
+  # Including this overlay is itself the AI feature toggle. It exposes a staff-only
+  # shortcut in Hive without asking AI courses to maintain one more .env setting.
+  # The Dockerfile defaults this off, so ordinary Hive builds do not show it.
+  frontend:
+    build:
+      args:
+        HIVE_ENABLE_AI: "True"
+    environment:
+      - "HIVE_ENABLE_AI=True"
+
+  # One deployment-wide build replaces per-exercise wheel, checker and certificate setup.
+  # The service is profile-gated because it exists to build/tag the image, not to stay running.
+  hive-autocheck-base:
+    profiles: ["autocheck-build"]
+    build:
+      context: ..
+      dockerfile: hive/images/autocheck-ai/Dockerfile
+    image: ${HIVE_AI_AUTOCHECK_IMAGE:-hive-autocheck:latest}
+    entrypoint: ["true"]
+
+  core:
+    environment:
+      - "HIVE_AI_AUTOCHECK_IMAGE=${HIVE_AI_AUTOCHECK_IMAGE:-hive-autocheck:latest}"
+      - "HIVE_AI_AUTOCHECK_URL=${HIVE_AI_AUTOCHECK_URL:-${HIVE_HOSTNAME}}"
+      - "HIVE_AI_AUTOCHECK_TLS_MODE=${HIVE_AI_AUTOCHECK_TLS_MODE:-auto}"
+      - "HIVE_AI_AUTOCHECK_CA_FILE=${HIVE_AI_AUTOCHECK_CA_FILE:-/etc/hive-ai/ssl/ca.pem}"
+    volumes:
+      - "${HIVE_SSL_PATH}:/etc/hive-ai/ssl:ro"
+
+  # Merged into the existing nginx service. Compose concatenates `volumes`
+  # across files, so this adds one mount without redefining anything.
+  # Deliberately no `depends_on` here: the sidecar must never be able to keep
+  # Hive's nginx from starting (Ideas.md 9, "don't make the sidecar a dependency").
+  nginx:
+    environment:
+      # ai.conf is an envsubst template, so every ${...} in it must exist in *nginx's*
+      # environment. Left undefined, the placeholder reaches nginx literally, nginx refuses
+      # to start, and Hive goes down with it -- so this default is load-bearing, not tidy.
+      - "HIVE_AI_CHECK_READ_TIMEOUT=${HIVE_AI_CHECK_READ_TIMEOUT:-300s}"
+    volumes:
+      - ./images/nginx/sites-enabled/ai.conf:/etc/nginx/templates/sites-enabled/ai.conf.template:ro
+
+  hive-ai:
+    build:
+      context: ${HIVE_AI_BUILD_CONTEXT:-../hive-ai}
+    image: ${HIVE_AI_IMAGE:-hive/ai}
+    container_name: hive-ai
+    <<: *ai_env_file
+    environment:
+      # Writes go through the REST API only (Ideas.md 6). Reads may additionally
+      # use the read-only grafanareader role that Hive's postgres image creates.
+      - "HIVE_AI_CORE_BASE_URL=${HIVE_AI_CORE_BASE_URL:-http://core:3000}"
+      # File responses from Core use X-Accel-Redirect and contain no bytes until nginx
+      # resolves them. The internal nginx route keeps this transparent to operators.
+      - "HIVE_AI_FILE_BASE_URL=${HIVE_AI_FILE_BASE_URL:-http://nginx/api/core}"
+      - "HIVE_AI_PUBLIC_BASE_URL=${HIVE_HOSTNAME}/ai"
+      - "HIVE_AI_READONLY_DATABASE_URL=postgresql://grafanareader:${HIVE_GRAFANA_DATABASE_PASSWORD}@database:5432/core"
+      - "HIVE_AI_STATE_PATH=/var/lib/hive-ai"
+      # The *initial* egress ceiling. Staff own where student data may travel and
+      # change it in /ai/; enforcement stays in code, reading whatever is in force.
+      # Defaults to no egress, so an untouched course never sends anything out.
+      - "HIVE_AI_EGRESS_CEILING=${HIVE_AI_EGRESS_CEILING:-in_cluster}"
+      # Optional: for a deployment that must guarantee the ceiling regardless of
+      # staff action. Unlocked by default.
+      - "HIVE_AI_EGRESS_CEILING_LOCKED=${HIVE_AI_EGRESS_CEILING_LOCKED:-false}"
+      - "HIVE_AI_TIME_ZONE=${HIVE_TIME_ZONE}"
+      # Hive's own branding, passed through unchanged so /ai/ wears whatever this
+      # deployment wears. The frontend reads these same three variables; the
+      # sidecar renders its app bar from them and loads the logo from /static/,
+      # which nginx already serves. Rebranding Hive rebrands /ai/ with it.
+      - "HIVE_SITE_TITLE=${HIVE_SITE_TITLE:-Hive}"
+      - "HIVE_LOGO_FILENAME=${HIVE_LOGO_FILENAME:-logo.svg}"
+      - "HIVE_PRIMARY_COLOR=${HIVE_PRIMARY_COLOR:-#0da779}"
+      - "HIVE_SECONDARY_COLOR=${HIVE_SECONDARY_COLOR:-#0588b3}"
+      - "HIVE_APPBAR_COLOR=${HIVE_APPBAR_COLOR:-${HIVE_PRIMARY_COLOR:-#0da779}}"
+      # The AI autocheck token is derived from this, so a course that wants AI checks must
+      # pass it through. Absent, /ai/ still works and the token card simply says it cannot
+      # issue one.
+      - "HIVE_SECRET_KEY=${HIVE_SECRET_KEY}"
+      # The provider credential, referenced by name from /ai/ and never stored in the state
+      # database. Empty unless a course has chosen a provider that needs one.
+      - "HIVE_AI_PROVIDER_KEY=${HIVE_AI_PROVIDER_KEY:-}"
+    depends_on:
+      core:
+        condition: service_started
+      database:
+        condition: service_healthy
+    volumes:
+      - hive_ai_state:/var/lib/hive-ai
+      # The staff curriculum mirror, read-only (Ideas.md S5).
+      - "${HIVE_COURSE_DIRS_PATH}:/mnt/hive:ro"
+    networks:
+      - hive-net
+    expose:
+      - 8000
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${HIVE_MAX_DOCKER_LOG_SIZE}"
+
+  hive-mcp-bootstrap:
+    image: hive/core
+    container_name: hive-mcp-bootstrap
+    <<: *ai_env_file
+    command:
+      - sh
+      - -ec
+      - >-
+        for i in $$(seq 1 60); do python manage.py migrate --check >/dev/null 2>&1 && break; echo "waiting for migrations ($$i/60)"; sleep 5; done;
+        python manage.py shell -c "import base64, hashlib, hmac, os;
+        from core.management.models import Clearance, CourseUser, Gender, Status;
+        password = base64.b64encode(hmac.new(os.environ['HIVE_SECRET_KEY'].encode(), b'hive-mcp:service-password', hashlib.sha256).digest()).decode().rstrip('=');
+        user, _ = CourseUser.objects.get_or_create(username='hive_mcp', defaults={'first_name': 'Hive', 'last_name': 'MCP', 'clearance': Clearance.Checker, 'gender': Gender.NonBinary, 'status': Status.Present});
+        user.clearance = Clearance.Checker;
+        user.set_password(password); user.save(update_fields=['clearance', 'password'])"
+    depends_on:
+      database:
+        condition: service_healthy
+      core:
+        condition: service_started
+    networks:
+      - hive-net
+    # restart: "no" means a failure here is permanent for this boot, so the command waits for
+    # migrations itself. Compose can only wait for core to *start*, and on a first deployment
+    # core starts long before `migrate` has created management_courseuser.
+    restart: "no"
+
+  hive-mcp:
+    build:
+      context: ${HIVE_MCP_BUILD_CONTEXT:-../hive-ai-mcp}
+    image: ${HIVE_MCP_IMAGE:-hive/mcp}
+    container_name: hive-mcp
+    <<: *ai_env_file
+    environment:
+      - "HIVE_URL=http://nginx"
+      - "HIVE_VERIFY_TLS=false"
+      - "HIVE_TIMEOUT_SECONDS=${HIVE_MCP_TIMEOUT_SECONDS:-60}"
+      - "HIVE_MCP_TRANSPORT=http"
+      - "HIVE_MCP_HOST=0.0.0.0"
+      - "HIVE_MCP_PORT=8000"
+      - "HIVE_MCP_PATH=/mcp"
+      - "HIVE_MCP_TOKEN_PATH=/var/lib/hive-ai/mcp_token"
+    depends_on:
+      core:
+        condition: service_started
+    networks:
+      - hive-net
+    volumes:
+      - hive_ai_state:/var/lib/hive-ai:ro
+    expose:
+      - 8000
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${HIVE_MAX_DOCKER_LOG_SIZE}"
+
+volumes:
+  hive_ai_state:

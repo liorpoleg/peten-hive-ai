@@ -1,0 +1,30 @@
+{
+  "search.exclude": {
+    ".yarn": true,
+    ".pnp.*": true,
+    "yarn.lock": true,
+    "**/.yarn": true,
+    "**/.pnp.*": true,
+    "src/backend/api/core.schemas.ts": true,
+    "src/backend/api/core.ts": true
+  },
+  "[typescript][typescriptreact][javascript][json][yaml]": {
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"
+    },
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "prettier.configPath": ".prettierrc.json",
+  "prettier.ignorePath": ".prettierignore",
+  // The following lines are needed for using .yarn instead of node_modules
+  "prettier.prettierPath": ".yarn/sdks/prettier/index.cjs",
+  "eslint.nodePath": ".yarn/sdks",
+  "typescript.tsdk": ".yarn/sdks/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
+}

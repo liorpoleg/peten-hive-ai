@@ -1,0 +1,32 @@
+[
+    {
+        "queue_items": [
+            {
+                "queue_rule": "Wait For Submitted",
+                "continue_on_redo": false,
+                "exercise_name": "/\u05dc. \u05e9\u05e0\u05d9 \u05de\u05e7\u05e6\u05d5\u05e2\u05d5\u05ea \u05e2\u05dd \u05d0\u05d5\u05ea\u05d5 \u05e1\u05d9\u05de\u05df/02 - BSD/99 - \u05d9\u05e9\u05df \u05de\u05d0\u05d5\u05d3",
+                "nested_queue_name": null,
+                "nested_queue_location": null,
+                "enabled": true
+            },
+            {
+                "queue_rule": "Wait For Submitted",
+                "continue_on_redo": false,
+                "exercise_name": "/\u05dc. \u05e9\u05e0\u05d9 \u05de\u05e7\u05e6\u05d5\u05e2\u05d5\u05ea \u05e2\u05dd \u05d0\u05d5\u05ea\u05d5 \u05e1\u05d9\u05de\u05df/02 - BSD/99 - \u05d9\u05e9\u05df",
+                "nested_queue_name": null,
+                "nested_queue_location": null,
+                "enabled": true
+            },
+            {
+                "queue_rule": "Wait For Submitted",
+                "continue_on_redo": false,
+                "exercise_name": "/\u05dc. \u05dc\u05d9\u05e0\u05d5\u05e7\u05e1/01 - \u05d9\u05d5\u05e0\u05d9\u05e7\u05e1/99 - \u05d9\u05e9\u05df",
+                "nested_queue_name": null,
+                "nested_queue_location": null,
+                "enabled": true
+            }
+        ],
+        "name": "Lamed",
+        "description": ""
+    }
+]

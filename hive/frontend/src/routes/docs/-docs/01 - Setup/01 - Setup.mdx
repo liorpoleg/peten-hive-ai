@@ -1,0 +1,167 @@
+# Pre-requisites
+
+To run Hive, it is best to know the basics of Docker, given that you will run it for
+your course.
+
+If you wish to work on the project and contribute to it, Hive is a web application
+made with Vite (Typescript) as its framework, for the backend Django (Python) is the
+chosen framework.
+
+# Installation
+
+### Dependencies
+
+To install Hive, first setup the dependencies as follows.
+
+- Python (see `core/pyproject.toml` for version)
+- Docker
+- Git (Bash CLI)
+- NodeJS
+- Hive's code and the latest base images and dependencies files from your
+  release artifacts.
+
+Based on the amount of students in the course It is recommended for the machine that
+hosts the Hive Instance to have at least:
+
+20 Students:
+
+- CPU: 6 Cores
+- RAM: 16 GB
+
+60 Students:
+
+- CPU: 8 Cores
+- RAM: 32 GB
+
+80+ Student:
+
+- CPU: 12 Cores
+- RAM: 64 GB
+
+#### Code
+
+- To get a copy of the code, clone or download this repository (or its release
+  archive) directly.
+
+### SSL
+
+SSL must be set up. There are sample keys in /ssl, the path to it can be configured
+as an environmental variable, HIVE_SSL_PATH.
+
+NOTE: The SAN (Server Alternative Name) MUST be configured and the certificate MUST
+be valid, if not Hive does not work properly (does not show any subjects for
+example).
+
+### Base Images
+
+Hive uses [Docker](https://www.docker.com/) - make sure you have it installed. Hive
+does not depend on a docker registry being accessible. Instead, base images come
+pre-built with every release - extract hive_images.tar.gz from the release download,
+then run `docker load -i <input_file>` on each file in them to load the base images.
+
+Make sure you have installed the [dependencies](#dependencies).
+
+## Setup
+
+### Configuration
+
+The configuration is specified in .env, it is **recommended not to edit the file**
+but specify actual env variables to protect secrets.
+
+**The following settings MUST be configured:**
+
+- `HIVE_HOSTNAME_PLAIN=localhost` - Replace localhost with the domain/ip you will
+  access hive from. The system will not work if this is not set correctly.
+- `HIVE_COURSE_DIRS_PATH=./dummy/` - The host path where your course folder is. This
+  will be mounted to hive. **Note that hive has R/W access to this volume.**
+- `HIVE_CALENDAR_DIRS_PATH=./dummy/Calendars` - The host path where your ICS calendar
+  files will live. This will be mounted to hive.
+- `HIVE_TRASH_PATH=./dummy/Trash` - The host path where your deleted files will go.
+  This will be mounted to hive.
+
+**The following settings SHOULD be configured:**
+
+- `HIVE_SECRET_KEY`, `HIVE_CORE_DATABASE_PASSWORD`, `HIVE_DATABASE_ADMIN_PASSWORD`,
+  `HIVE_GRAFANA_DATABASE_PASSWORD`, `HIVE_GRAFANA_ADMIN_PASSWORD` - set these to safe
+  (and cryptographically random) secrets or your students will be hacking your
+  system.
+- `HIVE_GRAFANA_ADMIN_USER`, `HIVE_GRAFANA_ADMIN_PASSWORD` - Grafana internal
+  credentials used by Hive admins to edit dashboards.
+- `HIVE_CORE_WORKERS=10` - The number of workers the different services will spawn.
+  It is recommended to set this to (2 x $num_cores) + 1.
+- `HIVE_CORE_THREADS=8` - The number of threads for each worker.
+- `HIVE_GRAFANA_DASHBOARDS_DIR` - Host path mounted as `/user-dashboards` in Grafana
+  (set to `/dev/null` to disable host-synced user dashboards).
+- `HIVE_ENABLE_REGISTRATION`, `HIVE_REGISTRATION_SECRET`, `HIVE_ENABLE_PW_CHANGE`
+  - Controls checker self-registration and password-change capability.
+- `HIVE_LDAP_AUTHENTICATION`, `HIVE_LDAP_PROVIDER`, `HIVE_LDAP_SEARCH_DN_PATH`,
+  `HIVE_LDAP_MASTER_USER`, `HIVE_LDAP_MASTER_PASSWORD` - LDAP login integration.
+- `HIVE_POSTGRES_MAX_CONNECTIONS`, `HIVE_POSTGRES_SHARED_BUFFERS` - Postgres
+  performance/capacity tuning.
+- `HIVE_MAX_DOCKER_LOG_SIZE` - Per-container Docker log file size limit.
+- `HIVE_DOCKER_SOCKET_URL`, `HIVE_WINDOWS_DOCKER_SOCKET_URL` - Autocheck Docker
+  daemon endpoints (Linux/Windows).
+
+_NOTE: The database is configured to support up to 200 connections make sure
+HIVE_CORE_WORKERS x HIVE_CORE_THREADS will not pass 200._ _If HIVE_HOSTNAME_PLAIN
+does not contains a dot, you should edit the PGADMIN_DEFAULT_EMAIL variable in the
+docker-compose.yaml file to contain a valid email address (adding `.com` in the end
+should suffice)._
+
+## Running Hive
+
+In the first run ONLY, run the following command:
+
+`./manage_hive.py init`
+
+From then on, hive is run using this command:
+
+`./manage_hive.py start`
+
+## Backing Up Hive
+
+Hive persists course data (almost everything except users, helps and assignments) to
+the disk. Every change is done in real time.
+
+You can back up media and DB by copying the DB and media folder.
+
+Alternatively, for longer term backups or if POSTGRES version changes, it is
+recommended to export the DB:
+
+`./manage_hive.py backup_db --filename output.sql`
+
+And re-import using:
+
+`./manage_hive.py load_db --filename output.sql`
+
+## Updating Hive
+
+It is recommended to back up the DB and media before updating. Download the release
+you want to update to, re-load the base images and dependency images, then run:
+
+`./manage_hive.py update`
+
+# Monitoring and Management
+
+Hive has multiple profiling services, mostly accessible to admins only. These
+services are accessible from the monitoring menu on the top right hand side of the
+page.
+
+## Dashboards
+
+All data is aggregated in [Grafana](https://grafana.com/), which has both student &
+performance dashboards. This is the only endpoint also accessible to faculty users.
+Faculty gets read-only (viewer) access, and admins can click `Sign in` in Grafana and
+use `HIVE_GRAFANA_ADMIN_USER` / `HIVE_GRAFANA_ADMIN_PASSWORD` to edit dashboards.
+
+## Management
+
+- [pgadmin](https://www.pgadmin.org/) - db management (postgres stats are also
+  enabled with this release)
+- [rediscommander](https://github.com/joeferner/redis-commander) - cache management
+
+## Monitoring
+
+- [prometheus](https://prometheus.io/) - django endpoint performance
+- [cadvisor](https://github.com/google/cadvisor) - docker profiling
+- [flower](https://github.com/mher/flower) - celery profiling & management

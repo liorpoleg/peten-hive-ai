@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "_icons.html" as ui %}
+{% block title %}Personas{% endblock %}
+{% block content %}
+
+<h1 class="page-title">Personas</h1>
+<p class="page-lede">
+  How feedback should sound in each program — tone, level of detail, and what counts as a good
+  explanation. Program is the one prompt layer Hive has no field for, so it lives here. The
+  narrower layers are read from the briefs already in Hive.
+</p>
+
+{% if personas %}
+  <div class="card">
+    {% for persona in personas %}
+      <div class="list-row">
+        <div class="list-row__main">
+          <p class="list-row__title"><span class="content" dir="auto">{{ persona.program_name }}</span></p>
+          <p class="list-row__meta">
+            {% if persona.updated_at %}
+              Updated {{ persona.updated_at | when(time_zone) }} by {{ persona.updated_by }}
+            {% else %}
+              Never edited — still the starting document
+            {% endif %}
+          </p>
+        </div>
+        <a class="button button--text" href="/ai/personas/{{ persona.program_id }}">Edit</a>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <div class="empty">
+      {{ ui.icon('group') }}
+      <p>No programs loaded from Hive.</p>
+      <p class="dim">Personas are keyed to Hive's programs, so this list fills in once the
+        sidecar can reach Hive's database.</p>
+    </div>
+  </div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,48 @@
+[
+    {
+        "queue_items": [
+            {
+                "queue_rule": "Wait For Done",
+                "continue_on_redo": false,
+                "exercise_name": "/B. Banana/01 - \u05db\u05dc \u05d0\u05e4\u05e1 \u05d4\u05d5\u05d0 \u05e7\u05e6\u05ea \u05d0\u05d7\u05d3/01 - \u05d0\u05e4\u05e1",
+                "nested_queue_name": null,
+                "nested_queue_location": null,
+                "enabled": true
+            },
+            {
+                "queue_rule": "Wait For Done",
+                "continue_on_redo": false,
+                "exercise_name": "/B. Banana/01 - \u05db\u05dc \u05d0\u05e4\u05e1 \u05d4\u05d5\u05d0 \u05e7\u05e6\u05ea \u05d0\u05d7\u05d3/02 - \u05d0\u05d7\u05d3",
+                "nested_queue_name": null,
+                "nested_queue_location": null,
+                "enabled": true
+            },
+            {
+                "queue_rule": "Wait For Done",
+                "continue_on_redo": false,
+                "exercise_name": "/B. Banana/01 - \u05db\u05dc \u05d0\u05e4\u05e1 \u05d4\u05d5\u05d0 \u05e7\u05e6\u05ea \u05d0\u05d7\u05d3/03 - \u05e2\u05e9\u05e8",
+                "nested_queue_name": null,
+                "nested_queue_location": null,
+                "enabled": true
+            },
+            {
+                "queue_rule": "Wait For Done",
+                "continue_on_redo": false,
+                "exercise_name": "/B. Banana/01 - \u05db\u05dc \u05d0\u05e4\u05e1 \u05d4\u05d5\u05d0 \u05e7\u05e6\u05ea \u05d0\u05d7\u05d3/04 - \u05d0\u05d7\u05ea \u05e2\u05e9\u05e8\u05d4",
+                "nested_queue_name": null,
+                "nested_queue_location": null,
+                "enabled": true
+            },
+            {
+                "queue_rule": "Wait For Done",
+                "continue_on_redo": false,
+                "exercise_name": "/B. Banana/01 - \u05db\u05dc \u05d0\u05e4\u05e1 \u05d4\u05d5\u05d0 \u05e7\u05e6\u05ea \u05d0\u05d7\u05d3/05 - \u05de\u05d0\u05d4",
+                "nested_queue_name": null,
+                "nested_queue_location": null,
+                "enabled": true
+            }
+        ],
+        "name": "Queue",
+        "description": ""
+    }
+]

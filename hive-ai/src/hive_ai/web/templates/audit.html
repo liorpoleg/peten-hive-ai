@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% import "_icons.html" as ui %}
+{% block title %}Audit{% endblock %}
+{% block content %}
+
+<h1 class="page-title">Audit</h1>
+<p class="page-lede">
+  Every change to this course's AI configuration: who made it, what changed, and how far data was
+  permitted to travel at the time.
+</p>
+
+<div class="card">
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>Who</th>
+          <th>Action</th>
+          <th>Subject</th>
+          <th>Detail</th>
+          <th>Egress</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in entries %}
+          <tr>
+            <td class="nowrap muted">{{ entry.at | when(time_zone) }}</td>
+            <td class="nowrap">{{ entry.actor }}</td>
+            <td class="nowrap"><code>{{ entry.action }}</code></td>
+            <td><span class="content" dir="auto">{{ entry.subject }}</span></td>
+            <td class="muted"><span class="content" dir="auto">{{ entry.detail }}</span></td>
+            <td class="nowrap">
+              {#- "none" is what the store records for a local action: a settings change sent
+                  nothing anywhere. Showing it as a chip implies an egress that did not happen. -#}
+              {% if entry.egress_class and entry.egress_class != "none" %}
+                <span class="chip chip--warning">{{ entry.egress_class }}</span>
+              {% else %}
+                <span class="dim">—</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6">
+              <div class="empty">
+                {{ ui.icon('history') }}
+                <p>Nothing has been changed yet.</p>
+                <p class="dim">Configuration changes appear here as they are made.</p>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h2 class="section-title">Flagged output</h2>
+<p class="page-lede">
+  Mark an AI response that was wrong or unhelpful. There is deliberately no regenerate button: a
+  second attempt on the same input is rarely better, and these flags are the record that shows
+  which prompt needs the work.
+</p>
+
+<div class="card">
+  <form method="post" action="/ai/feedback">
+    <div class="row">
+      <div>
+        <label for="output_ref">Which output</label>
+        <input id="output_ref" type="text" name="output_ref" required
+               placeholder="assignment:1037:review" />
+        <p class="field-hint">The reference shown alongside the response.</p>
+      </div>
+      <div>
+        <label for="note">What was wrong with it</label>
+        <input id="note" type="text" name="note" dir="auto" class="content"
+               placeholder="Contradicted the checker's Redo" />
+      </div>
+    </div>
+    <div class="check">
+      <input type="checkbox" id="helpful" name="helpful" value="true" />
+      <div>
+        <label for="helpful">Actually, this one was helpful</label>
+        <p class="field-hint">Records it as a good example instead.</p>
+      </div>
+    </div>
+    <div class="actions"><button type="submit">Record flag</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>Output</th><th>Verdict</th><th>Note</th><th>Who</th><th>When</th></tr>
+      </thead>
+      <tbody>
+        {% for flag in flags %}
+          <tr>
+            <td class="nowrap"><code>{{ flag.output_ref }}</code></td>
+            <td>
+              {% if flag.helpful %}
+                <span class="chip chip--on">{{ ui.icon('check', 14) }} Helpful</span>
+              {% else %}
+                <span class="chip chip--warning">{{ ui.icon('warning', 14) }} Unhelpful</span>
+              {% endif %}
+            </td>
+            <td class="muted"><span class="content" dir="auto">{{ flag.note }}</span></td>
+            <td class="nowrap">{{ flag.actor }}</td>
+            <td class="nowrap muted">{{ flag.at | when(time_zone) }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5">
+              <div class="empty">
+                {{ ui.icon('factcheck') }}
+                <p>No output has been flagged.</p>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

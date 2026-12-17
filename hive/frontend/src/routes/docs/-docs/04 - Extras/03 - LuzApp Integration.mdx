@@ -1,0 +1,48 @@
+# Luzapp Integration
+
+Luzapp has multiple proprietary scripts, those scripts aren't normalized across all
+the schools which makes your decision on how to tackle this task up to you.
+
+However, I'll be listing 2 ways to make automations for the faculty including
+integration between Hive and Luzapp.
+
+_NOTE: If your school doesn't use Luzapp as it's schedule app, there are scripts in
+other schools that tackle this integration with Outlook and other schedule
+application, if you need help with that, contact Hive's admin_.
+
+These scripts mainly export all of the events in Luzapp into an ICS file (it can also
+add the email for the classroom to link the events to classrooms) and place it inside
+Hive's calendar file path automatically, thus, letting you click the Auto Schedule.
+
+Ideally, each event should contain the classroom email address so that it can be
+linked to a classroom inside Hive.
+
+This script maps the event's group to the email address of a class (needs to be
+configured) and then exports it to an ICS file (It also adds prefixes and other minor
+things).
+
+The classes should be paired to a Module, the way you link those are in the event's
+name, The event name should be parsed as such:
+
+&lt;The event itself>-&lt;Subject's name>-&lt;Module's name>.
+
+E.G: PersonalWork-Linux-BSD
+
+To start, there are a few key fields when creating an event,
+
+**Display Name**: The name of the event for display.
+
+**Module**: The module the event is attached to.
+
+**Subject**: The subject the event is attached to.
+
+**Color**: The color of the event
+
+**Classroom**: The classroom the event is attached to, this is the classroom's email
+address.
+
+**Group\Level**: The name of the group the event is linked to.
+
+These fields also come to use when using the Loozer application, which formats the
+event per classroom to be displayed on a TV monitor for the students to use while
+they are on a break.

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "_icons.html" as ui %}
+{% block title %}Prompts{% endblock %}
+{% block content %}
+
+<h1 class="page-title">Prompts</h1>
+<p class="page-lede">
+  The base prompt for each task, before the program persona and Hive's own briefs are layered on
+  top.
+</p>
+
+<div class="alert alert--info">
+  {{ ui.icon('info') }}
+  <div>
+    <strong>These are fully editable, including the base.</strong>
+    That is the reason no safety property depends on prompt text: <code>segel_only</code> is set in
+    code, the budget is checked before generation, and the response type is clamped after it.
+  </div>
+</div>
+
+{% for task in tasks %}
+  {% set label = prompt_labels[task] %}
+  <div class="card">
+    <h2 class="card__title">{{ ui.icon('forum', 20) }} {{ label.name }}</h2>
+    <p class="card__hint">{{ label.description }}</p>
+    <form method="post" action="/ai/prompts/{{ task }}">
+      <textarea name="markdown" dir="auto" class="content" spellcheck="false"
+                style="min-height:10rem" aria-label="{{ label.name }} base prompt">{{ prompts[task] }}</textarea>
+      <div class="actions"><button type="submit">Save prompt</button></div>
+    </form>
+  </div>
+{% endfor %}
+
+{% endblock %}

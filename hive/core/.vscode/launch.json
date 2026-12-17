@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Core",
+      "type": "python",
+      "request": "attach",
+      "connect": {
+        "host": "hive",
+        "port": 5678
+      },
+      "pathMappings": [
+        {
+          "localRoot": "${workspaceFolder}",
+          "remoteRoot": "/core/"
+        }
+      ],
+      "justMyCode": false,
+      "django": true
+    }
+  ]
+}

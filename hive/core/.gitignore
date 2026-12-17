@@ -1,0 +1,18 @@
+# python
+.venv
+.python-version
+__pycache__/
+*.py[cod]
+*$py.class
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+pyrightconfig.json
+
+# django
+core/static
+core/profiling/*
+!core/profiling/.gitignore

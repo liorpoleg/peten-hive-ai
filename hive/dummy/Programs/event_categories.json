@@ -1,0 +1,50 @@
+[
+    {
+        "name": "PS Invisible Category",
+        "color": "#0000ff",
+        "students_see_subject": false,
+        "visible_to_students": false,
+        "has_lesson": false,
+        "hide_details_in_review": true
+    },
+    {
+        "name": "PS Lesson Category",
+        "color": "#9900ff",
+        "students_see_subject": true,
+        "visible_to_students": true,
+        "has_lesson": true,
+        "hide_details_in_review": true
+    },
+    {
+        "name": "PS Normal",
+        "color": "#00ff00",
+        "students_see_subject": false,
+        "visible_to_students": true,
+        "has_lesson": false,
+        "hide_details_in_review": true
+    },
+    {
+        "name": "\u05d4\u05e8\u05e6\u05d0\u05d4",
+        "color": "#808080",
+        "students_see_subject": false,
+        "visible_to_students": true,
+        "has_lesson": true,
+        "hide_details_in_review": true
+    },
+    {
+        "name": "\u05e2\u05e2",
+        "color": "#808080",
+        "students_see_subject": false,
+        "visible_to_students": true,
+        "has_lesson": true,
+        "hide_details_in_review": true
+    },
+    {
+        "name": "\u05e4\u05ea\u05d1\u05e1",
+        "color": "#808080",
+        "students_see_subject": false,
+        "visible_to_students": true,
+        "has_lesson": true,
+        "hide_details_in_review": true
+    }
+]

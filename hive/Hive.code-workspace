@@ -1,0 +1,48 @@
+{
+  "folders": [
+    {
+      "path": "frontend",
+    },
+    {
+      "path": "core",
+    },
+    {
+      "name": "root",
+      "path": ".",
+    },
+  ],
+  "settings": {
+    // These should be in frontend but cannot be set on a per-workspace basis, see:
+    // https://github.com/microsoft/vscode/issues/108866
+    "typescript.tsdk": "frontend/.yarn/sdks/typescript/lib",
+    "typescript.enablePromptUseWorkspaceTsdk": true,
+    // Global settings
+    "editor.formatOnSave": true,
+    // Python settings
+    "python.analysis.extraPaths": ["${workspaceFolder}"],
+    "[python]": {
+      "editor.defaultFormatter": "charliermarsh.ruff",
+      "editor.codeActionsOnSave": {
+        "source.fixAll": "explicit",
+        "source.organizeImports": "explicit",
+      },
+    },
+    "[json][jsonc][yaml]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
+    },
+    "mypy-type-checker.ignorePatterns": ["**/migrations/**.py"], // Don't lint migrations, bcs we have to disable mypy for them
+    "mypy-type-checker.args": ["--config-file=${workspaceFolder}/pyproject.toml"],
+    "mypy-type-checker.path": ["env", "TYPE_CHECKING=True", "mypy"],
+    "python.analysis.indexing": true,
+    "python.analysis.packageIndexDepths": [
+      {
+        "name": "",
+        "depth": 3,
+        "includeAllSymbols": true,
+      },
+    ],
+    "python.analysis.autoImportCompletions": true,
+    "cursorpyright.analysis.autoImportCompletions": true,
+    "cursorpyright.analysis.extraPaths": ["${workspaceFolder}"],
+  },
+}

@@ -1,0 +1,5 @@
+# Debian 11 (bullseye) reached end of life; its packages now live on archive.debian.org.
+# deb.debian.org still serves the indexes but returns 404 for pool files, which breaks apt-get.
+deb http://archive.debian.org/debian bullseye main non-free
+deb http://archive.debian.org/debian-security bullseye-security main non-free
+deb http://archive.debian.org/debian bullseye-updates main non-free

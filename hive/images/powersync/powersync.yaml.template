@@ -1,0 +1,29 @@
+replication:
+  connections:
+    - type: postgresql
+      uri: "postgresql://core:${HIVE_CORE_DATABASE_PASSWORD}@database:5432/${HIVE_CORE_DATABASE_NAME}"
+      sslmode: disable
+      publication: powersync
+
+storage:
+  type: postgresql
+  uri: "postgresql://core:${HIVE_CORE_DATABASE_PASSWORD}@database:5432/${HIVE_POWERSYNC_STORAGE_DB}"
+  sslmode: disable
+
+port: 8080
+
+telemetry:
+  disable_telemetry_sharing: true
+  prometheus_port: 9090
+
+client_auth:
+  audience: ["powersync"]
+  jwks:
+    keys:
+      - kty: oct
+        alg: HS256
+        kid: powersync
+        k: "${PS_JWKS_KEY}"
+
+sync_config:
+  path: /tmp/sync-config.yaml

@@ -1,0 +1,2 @@
+PATH=/usr/local/bin:/usr/bin:/bin
+0 3 * * * root /scripts/compact.sh >/proc/1/fd/1 2>/proc/1/fd/2

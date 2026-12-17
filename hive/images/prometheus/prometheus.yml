@@ -1,0 +1,21 @@
+scrape_configs:
+  - job_name: "core"
+    static_configs:
+      - targets: ["core:3000"]
+        labels:
+          alias: "core"
+  - job_name: "flower"
+    metrics_path: /flower/metrics
+    static_configs:
+      - targets: ["flower:5555"]
+        labels:
+          alias: "flower"
+  - job_name: "cadvisor"
+    metrics_path: /cadvisor/metrics
+    static_configs:
+      - targets: ["cadvisor:8080"]
+  - job_name: "powersync"
+    static_configs:
+      - targets: ["powersync:9090"]
+        labels:
+          alias: "powersync"

@@ -1,0 +1,56 @@
+# We hook to github release and add the images to the release assets
+name: Pack and Upload Dependencies Images
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release tag to upload to (e.g. v7.2.0)'
+        required: true
+
+jobs:
+  publish_dependency_images:
+    name: Build and Publish dependency images
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # release changes require contents write
+
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Build base images
+        run: docker compose -f docker-compose-dependencies.yaml build
+
+      - name: List them
+        run: |
+          BASE_IMAGES=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep hive | tr '\n' ' ')
+          echo "BASE_IMAGES=$BASE_IMAGES" >> $GITHUB_ENV
+
+      - name: Tag base images with release version
+        run: |
+          VERSION="${{ github.event.inputs.version || github.ref_name }}"
+          for image in $BASE_IMAGES; do
+            docker tag $image ${image%:*}:latest
+            docker tag $image ${image%:*}:$VERSION
+          done
+
+      - name: List external images, except for nginx which uses nginx-base
+        run: |
+          IMAGES=$(find ./images -maxdepth 2 -name 'Dockerfile' -exec grep -i '^FROM' {} \; | grep -v nginx | grep -v 'hive/' | awk '{print $2}' | sort | uniq | tr '\n' ' ')
+          echo "IMAGES=$IMAGES" >> $GITHUB_ENV
+
+      - name: Pull external images
+        run: |
+          echo $IMAGES | xargs -n 1 docker pull
+
+      - name: Package images
+        run: |
+          docker save $BASE_IMAGES $IMAGES | gzip > /tmp/hive_images.tar.gz
+
+      - name: Upload Release Asset
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.event.inputs.version || github.ref_name }}" /tmp/hive_images.tar.gz --clobber

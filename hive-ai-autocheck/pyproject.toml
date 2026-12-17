@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools >= 61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hive-ai-autocheck"
+version = "0.2.0"
+requires-python = ">= 3.12"
+description = "AI checks for Hive's autocheck framework, metered by the Hive AI sidecar"
+readme = "README.md"
+classifiers = ["Private :: Do Not Upload"]
+dependencies = [
+    # The framework this plugs into. Declared so a mismatched image fails at install
+    # rather than at the first AI check, and satisfied by the wheel already in the image.
+    "hive-autocheck",
+    "httpx>=0.28.1",
+    "pydantic>=2.11.0",
+    "pydantic-settings>=2.8.1",
+    "pytest",
+]
+
+# This is what makes the AI features opt-in by installation rather than by configuration.
+# pytest loads pytest11 entry points automatically, so an image that has this package gets the
+# fixtures and the collection hook with no CLI flag, no conftest and no change to the framework's
+# `pytest -p autocheck.plugin` entrypoint. An image that does not have it behaves exactly as
+# stock, because nothing in the framework mentions this package.
+[project.entry-points.pytest11]
+hive_ai_autocheck = "hive_ai_autocheck.plugin"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "D",
+    "S",       # flake8-bandit (security)
+    "EM101",   # raw-string-in-exception
+    "EM102",   # f-string-in-exception
+    "G004",    # logging-f-string
+    "TRY003",  # raise-vanilla-args
+    "CPY001",  # copyright notice; this is a private course tool
+    # Pydantic resolves annotations at runtime, so moving a type used in a model field
+    # into a TYPE_CHECKING block turns a lint suggestion into a startup failure.
+    "TC003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["INP001", "SLF001", "PLR2004", "ARG001"]
+
+[tool.mypy]
+plugins = ['pydantic.mypy']
+strict = true
+
+# The framework ships no py.typed marker, so mypy would otherwise treat every symbol we
+# import from it as Any -- which silently disables most of strict mode at exactly the
+# boundary that matters. Following it anyway type-checks against its real annotations.
+# Adding py.typed upstream would be better, but this fork's patch is deliberately one file.
+[[tool.mypy.overrides]]
+module = ["autocheck.*"]
+follow_untyped_imports = true
+
+[dependency-groups]
+dev = [
+    "mypy>=1.11.2,<2",
+    "ruff>=0.11.2",
+]
+
+# The framework itself is not on any index -- it is built from source and installed into the
+# autocheck image. Depending on it by path keeps the test suite runnable here without pretending
+# it is a resolvable dependency at build time.
+[tool.uv.sources]
+hive-autocheck = { path = "../autocheck-framework" }

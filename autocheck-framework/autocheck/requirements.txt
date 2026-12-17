@@ -1,0 +1,11 @@
+fastapi
+httpx
+typing
+dataclasses
+pytest
+patool
+python-gitlab==2.10.0
+pydantic
+pydantic_settings
+wrapt
+deprecated

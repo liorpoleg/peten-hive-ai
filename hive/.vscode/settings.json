@@ -1,0 +1,13 @@
+{
+  "files.exclude": {
+    "core": true,
+    "frontend": true
+  },
+  "search.exclude": {
+    "api/*": true
+  },
+  "prettier.configPath": "frontend/.prettierrc.json",
+  "prettier.ignorePath": "frontend/.prettierignore",
+  // The following lines are needed for using .yarn instead of node_modules
+  "prettier.prettierPath": "frontend/.yarn/sdks/prettier/index.cjs"
+}

@@ -1,0 +1,50 @@
+[
+    {
+        "name": "Comment",
+        "description": "",
+        "metadata": {},
+        "type": "text",
+        "order": 0,
+        "required": true,
+        "staff_responses": true,
+        "hanich_responses": true,
+        "segel_only": false,
+        "has_value": true,
+        "lower_limit": null,
+        "upper_limit": null,
+        "choices": null,
+        "groups": []
+    },
+    {
+        "name": "Test",
+        "description": "",
+        "metadata": {},
+        "type": "text",
+        "order": 1,
+        "required": true,
+        "staff_responses": false,
+        "hanich_responses": true,
+        "segel_only": false,
+        "has_value": true,
+        "lower_limit": null,
+        "upper_limit": null,
+        "choices": null,
+        "groups": []
+    },
+    {
+        "name": "sdf",
+        "description": "",
+        "metadata": {},
+        "type": "text",
+        "order": 2,
+        "required": true,
+        "staff_responses": true,
+        "hanich_responses": false,
+        "segel_only": false,
+        "has_value": true,
+        "lower_limit": null,
+        "upper_limit": null,
+        "choices": [],
+        "groups": []
+    }
+]

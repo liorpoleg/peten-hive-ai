@@ -1,0 +1,35 @@
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    access: proxy
+    type: prometheus
+    url: http://prometheus:9090/prometheus/
+  - name: Core DB
+    uid: core-db
+    type: postgres
+    url: database:5432
+    user: grafanareader
+    jsonData:
+      database: core
+      sslmode: disable
+    secureJsonData:
+      password: ${HIVE_GRAFANA_DATABASE_PASSWORD}
+  - name: Tempo
+    uid: tempo
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+    jsonData:
+      tracesToMetrics:
+        datasourceUid: prometheus
+        spanStartTimeShift: "-1h"
+        spanEndTimeShift: "1h"
+        tags:
+          - key: service.name
+            value: service
+      serviceMap:
+        datasourceUid: prometheus
+      nodeGraph:
+        enabled: true

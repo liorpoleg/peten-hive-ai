@@ -1,0 +1,161 @@
+## Basic terms
+
+**Queue:** A grouped list of exercises in a specific order.
+
+**Class:** A physical room hosting a certain subject or module and students who are
+inside, can be a way to assign queues or events to many students in bulk.
+
+**Level:** An arbitrary way to distinguish groups of students (Very similar to a
+class without the physical class), hosting a certain subject or module and students
+who are inside, can be a way to assign queues or events to many students in bulk.
+
+**Help:** A conversation between a student and faculty initiated by the student, can
+be about an assignment or about more general topics like: a medical request, music
+request, etc.
+
+**Program:** For schools with multiple courses this is the separation between courses
+(Also known as Course).
+
+**Subject:** A subject in the course (Python for example).
+
+**Module:** A unit within the subject (i.e. Classes if Python is the subject).
+
+**Exercise:** An exercise in the course.
+
+**Assignment:** An object which represents the connection between an exercise and a
+student.
+
+## Base Folders:
+
+core: Is responsible for the Django backend.
+
+frontend: In it are all the React (frontend) files.
+
+root: files related to docker, playwright (testing), the .env file and the API called
+core.yaml, plus many other files that don’t fall under the other two root
+directories.
+
+## Generate_Api:
+
+As stated before, each time you make a change to the backend that will affect the
+API, make sure to run this command “./manage_hive.py –env dev generate_api”.
+
+## Django:
+
+Any change you make to the backend or the backend calls will require some sort of
+knowledge with Django.
+
+Hive has multiple ‘apps’ in Django’s backend, each app is a separate component that
+includes its own models (which have their representation in the DB as tables),
+templates, urls, views etc (Please do take a bit to understand what each file in an
+app represents in the
+[Django Getting Started Docs](https://docs.djangoproject.com/en/5.1/)).
+
+# Brief Overview of Hive’s Django Apps:
+
+## assignments:
+
+It contains all the data and actions related to the assignments in Hive.
+
+## autocheck:
+
+It contains the setup and the rules and data of the autocheck function in Hive.
+
+## course:
+
+Its responsible for all the objects related to the course hierarchy, Programs,
+Subjects, Modules, Exercises
+
+## fields:
+
+It contains all the parameters and the setup of the fields when creating an exercise
+like for e.g if the field inside the exercise is of type string or number, and if it
+is a number, whether it has an upper or lower limit.
+
+## help:
+
+Handles and stores all the interactions and data about help chats.
+
+## management:
+
+Stores and handles all the data and objects related to the course management
+(classes, users and their statuses etc..)
+
+## messages:
+
+Stores and manages the base object for chats and helps (both inherit attributes from
+the messages model).
+
+## notifications:
+
+Responsible for the notifications in Hive.
+
+## queues:
+
+Encompasses all the logic and data on queue, from their creation to assigning.
+
+## schedule:
+
+Responsible for the events in the schedule page.
+
+## tags:
+
+Functionality and data of the tags.
+
+## tests:
+
+# Hive’s Pages:
+
+## Course:
+
+The ‘Course’ page has 3 main sections:
+
+- The subjects bar on the top.
+
+- The module + exercise list on the side of the page.
+
+- The info panel in the middle of the page.
+
+Depending on what you’ve clicked on (Subject\Module\Exercise) It will contain:
+
+    - Queues the module/subject has.
+
+
+    - Matrix table with all the module’s assignments and every student’s progression in this module.
+
+
+    - Info regarding the exercise you’ve chosen.
+
+
+    - Help section with all the helps that are listed in this module/subject.
+
+## Help:
+
+The ‘Help’ page contains a list of all the incoming help requests from students in
+one easy to control page that can be filtered and rearranged as needed, by default it
+is ordered from latest to oldest.
+
+## Chat:
+
+The ‘Chat’ page contains chats with students, the chats can be customized with a
+title, a comment from the faculty, a file that can be attached (Optional) and a
+status (Open, Resolve, Comment). The difference between help and chat is small, Help
+is a conversation opened by the student and can be categorized (since there are a lot
+of helps) and chats are opened by the faculty, a little like helps in reverse.
+
+## Schedule:
+
+The ‘Schedule’ page is designed to view the upcoming events after a compatible ICS
+file is dropped in the correct path that is listed in the .env file under the name:
+HIVE_CALENDAR_DIRS_PATH.
+
+## Mentor:
+
+The mentor page is designed to easily view, monitor and edit everything related to
+the course, from the students to the classes, the programs and the queues in the
+course and all the staff.
+
+# Testing:
+
+Please take some time to test as many use cases and edge cases to ensure your code
+works as intended.

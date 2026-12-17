@@ -1,0 +1,91 @@
+exclude: (^frontend\/.yarn/)|(^.*.pnp.*)
+repos:
+  # Core
+  - repo: local
+    hooks:
+      - id: ruff lint
+        name: ruff lint
+        entry: bash
+        args:
+          [
+            -c,
+            docker compose run -T --rm --no-deps core ruff check --fix --force-exclude core,
+          ]
+        files: ^core/
+        types_or: [python, pyi]
+        pass_filenames: false
+        # requiring serial to not spin up many containers per batch
+        require_serial: true
+        language: system
+  - repo: local
+    hooks:
+      - id: ruff format
+        name: ruff format
+        entry: bash
+        args:
+          [
+            -c,
+            docker compose run -T --rm --no-deps core ruff format --force-exclude core,
+          ]
+        files: ^core/
+        types_or: [python, pyi]
+        pass_filenames: false
+        # requiring serial to not spin up many containers per batch
+        require_serial: true
+        language: system
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        entry: bash
+        args:
+          [
+            -c,
+            "docker compose run -T --rm --no-deps core env TYPE_CHECKING=True mypy --config-file=pyproject.toml core",
+          ]
+        pass_filenames: false
+        # requiring serial to not spin up many containers per batch
+        require_serial: true
+        files: ^core/
+        types: [python]
+        language: system
+
+  # Frontend
+  - repo: local
+    hooks:
+      - id: prettier
+        name: prettier
+        entry: bash
+        args:
+          [
+            -c,
+            'cd frontend && printf "\"../%s\" " "$@" | xargs yarn prettier --cache --write --log-level warn --config=.prettierrc.json --cache-location=.prettier_cache',
+            --,
+          ]
+        files: ^frontend/
+        types_or: [javascript, ts, tsx, json, yaml, mdx, css]
+        language: system
+  - repo: local
+    hooks:
+      - id: eslint
+        name: eslint
+        entry: bash
+        require_serial: true
+        args:
+          [
+            -c,
+            'cd frontend && printf "\"../%s\" " "$@" | xargs yarn eslint --cache --fix',
+            --,
+          ]
+        files: ^frontend/
+        types_or: [ts, tsx]
+        language: system
+  - repo: local
+    hooks:
+      - id: tsc
+        name: tsc
+        entry: bash -c 'cd frontend && yarn tsc --noEmit --incremental'
+        pass_filenames: false
+        language: system
+        files: ^frontend/
+        types_or: [ts, tsx]

@@ -1,0 +1,111 @@
+# Schedule app streams
+
+# Staff: all schedule data
+staff_schedule:
+  auto_subscribe: false
+  queries:
+    - >
+      SELECT id::text as id, title, start, "end",
+             category_id, room_id, lesson_id, subject_id,
+             hidden_from_students, locked, description
+      FROM schedule_event WHERE is_staff()
+    - >
+      SELECT id::text as id, name, color,
+             students_see_subject, visible_to_students,
+             has_lesson, hide_details_in_review
+      FROM schedule_eventcategory WHERE is_staff()
+    - >
+      SELECT id::text as id, event_id, attendee_class_id FROM schedule_eventattendee
+      WHERE is_staff()
+    - >
+      SELECT id::text as id, name, module_id, subject_id FROM schedule_lesson WHERE
+      is_staff()
+    - >
+      SELECT id::text as id, event_id, instructor_id FROM schedule_eventinstructor
+      WHERE is_staff()
+    - >
+      SELECT id::text as id, name, color FROM schedule_eventtag WHERE is_staff()
+    - >
+      SELECT id::text as id, event_id, tag_id FROM schedule_eventtagging WHERE
+      is_staff()
+
+# Students: normalized: events plus related source tables, filtered via stream-level CTE
+student_schedule:
+  auto_subscribe: false
+  with:
+    student_visible_events: |
+      SELECT id FROM schedule_event
+      WHERE hidden_from_students = false
+        -- Only categories visible to students
+        AND (category_id IS NULL OR category_id IN (
+          SELECT id FROM schedule_eventcategory WHERE visible_to_students = true
+        ))
+        -- Day filter: only today's events, unless the student's program shows all days
+        AND (
+          start_local_date = auth.parameter('day')
+          OR CAST(auth.user_id() AS INTEGER) IN (
+            SELECT u.id FROM management_courseuser u
+            INNER JOIN course_program p ON u.program_id = p.id
+            WHERE p.hanich_day_only IS NOT TRUE
+          )
+        )
+        -- Class filter: only events for the student's classes, unless the program shows all
+        -- Teachers bypass class filter to see all classes' events
+        AND (
+          id IN (
+            SELECT ea.event_id FROM schedule_eventattendee ea
+            INNER JOIN management_seating s ON ea.attendee_class_id = s.classroom_id
+            WHERE s.hanich_id = CAST(auth.user_id() AS INTEGER)
+          )
+          OR CAST(auth.user_id() AS INTEGER) IN (
+            SELECT u.id FROM management_courseuser u
+            INNER JOIN course_program p ON u.program_id = p.id
+            WHERE p.hanich_classes_only IS NOT TRUE
+          )
+          OR CAST(auth.user_id() AS INTEGER) IN (
+            SELECT id FROM management_courseuser WHERE teacher = true
+          )
+        )
+        -- And the user is a student
+        AND is_student()
+
+  queries:
+    # Events: only those visible to students
+    - >
+      SELECT id::text as id, start, "end", category_id, room_id, subject_id FROM
+      schedule_event WHERE id IN student_visible_events
+    # Categories: only those visible to students and used by visible events
+    - >
+      SELECT id::text as id, name, color, students_see_subject FROM
+      schedule_eventcategory WHERE visible_to_students = true
+        AND id IN (SELECT category_id FROM schedule_event WHERE id IN
+      student_visible_events)
+        AND is_student()
+    # Subjects: only those on visible events where category allows subject visibility
+    - >
+      SELECT id::text as id, symbol, color FROM course_subject WHERE id IN (
+        SELECT subject_id FROM schedule_event
+        WHERE id IN student_visible_events
+          AND subject_id IS NOT NULL
+          AND category_id IN (
+            SELECT id FROM schedule_eventcategory WHERE students_see_subject = true
+          )
+      ) AND is_student()
+    # Attendees: only those for visible events
+    - >
+      SELECT id::text as id, event_id, attendee_class_id FROM schedule_eventattendee
+      WHERE event_id IN student_visible_events
+        AND is_student()
+    # Rooms and student groups: used as either location or attendee in visible events
+    - >
+      SELECT id::text as id, name, type FROM management_class WHERE (
+        id IN (
+          SELECT room_id FROM schedule_event
+          WHERE id IN student_visible_events
+            AND room_id IS NOT NULL
+        )
+        OR id IN (
+          SELECT attendee_class_id FROM schedule_eventattendee
+          WHERE event_id IN student_visible_events
+        )
+      ) AND is_student()

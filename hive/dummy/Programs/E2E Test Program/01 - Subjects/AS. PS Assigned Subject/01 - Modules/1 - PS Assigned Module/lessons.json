@@ -1,0 +1,19 @@
+[
+    {
+        "rules": [
+            {
+                "student_groups": [],
+                "queue_name": "Queue",
+                "queue_location": "/AS. PS Assigned Subject/1 - PS Assigned Module",
+                "child_rules": []
+            }
+        ],
+        "name": "PS Assigned Module",
+        "description": ""
+    },
+    {
+        "rules": [],
+        "name": "PS Test Lesson",
+        "description": ""
+    }
+]

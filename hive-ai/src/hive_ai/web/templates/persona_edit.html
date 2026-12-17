@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% import "_icons.html" as ui %}
+{% block title %}{{ persona.program_name }}{% endblock %}
+{% block content %}
+
+<p class="muted" style="margin:0 0 8px">
+  <a href="/ai/personas">Personas</a>
+</p>
+{#- dir="auto" belongs on an inline span, not on the heading: applied to the block it would flip
+    the whole heading to right-aligned and strand it away from the breadcrumb above. Inside a
+    span, the Hebrew still shapes correctly while the page keeps its left-to-right structure. -#}
+<h1 class="page-title"><span class="content" dir="auto">{{ persona.program_name }}</span></h1>
+<p class="page-lede">
+  This document is added as a context layer to every request in this program.
+</p>
+
+<div class="card">
+  <form method="post" action="/ai/personas/{{ persona.program_id }}">
+    <input type="hidden" name="program_name" value="{{ persona.program_name }}" />
+    <label for="markdown">Persona document</label>
+    <textarea id="markdown" name="markdown" dir="auto" class="content"
+              spellcheck="false">{{ persona.markdown }}</textarea>
+    <p class="field-hint">
+      Markdown. Course content is normally written in Hebrew; this field follows whichever
+      direction you type in.
+    </p>
+
+    <div class="actions">
+      <button type="submit">Save persona</button>
+      <a class="button button--text" href="/ai/personas">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{#- Staff can edit every word of every prompt layer, which is precisely why no safety property is
+    allowed to rest on prompt text. Saying so here is the honest version of a warning: it tells a
+    staff member what this text cannot do, so they do not try to enforce policy with it. -#}
+<div class="alert alert--info">
+  {{ ui.icon('info') }}
+  <div>
+    <strong>Wording here cannot change a limit.</strong>
+    The response-type ceiling, the per-hanich budget and the egress ceiling are enforced in code and
+    applied after generation. A persona that asks for more gets the same limits.
+  </div>
+</div>
+
+{% endblock %}

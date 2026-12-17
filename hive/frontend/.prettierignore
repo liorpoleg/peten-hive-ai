@@ -1,0 +1,3 @@
+**/.yarn
+.pnp*
+routeTree.gen.ts

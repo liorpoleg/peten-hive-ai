@@ -1,0 +1,150 @@
+# Assignment Service
+
+This service automatically creates a repo for students upon starting an exercise from
+a template and negates the need for faculty to create one manually.
+
+## Prerequisites
+
+- A running server that has Docker.
+- Gitlab instance (if you're running on open internet you can use gitlab.com)
+
+## Setup
+
+- [create a new gitlab token](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html#create-a-personal-access-token)
+  (save the token for later)
+
+- make sure that there is a gitlab user with the same name as the user in the Hive
+
+- download the most recent assignment service image from your release artifacts
+
+- create a `templates` directory with the `git.md` and `short-git.md` files from
+  the Assignment Service repository's `templates` directory
+
+## Running
+
+Add the following lines to the docker-compose.yaml file
+
+```yaml
+assignment_service:
+  image: <GITLAB-SERVICE-IMAGE>
+  ports:
+    - 4000:3000
+  restart: always
+  volumes:
+    - "./templates:/mnt/templates"
+  env_file:
+    - assignment-service.env
+```
+
+**image**: the name of the image you downloaded, E.G: assignment_service:1.0.0.
+
+**ports**: choose a port for the service to run on.
+
+**volumes:** mapping the template dir into the container.
+
+**restart**: determines whether or not, when the service crashes, if docker will re
+run it
+
+**env_file:**
+
+This is the name of the environment variables file of the service.
+
+Your `assignment-service.env` file should look like this:
+
+```
+GITLAB_TOKEN=<Your token from the setup step>
+
+GITLAB_API_URL=https://<GITLAB instance url>/api/v4
+
+HIVE_URL=https://<HIVE instance url>
+
+INSECURE_HIVE=true
+
+TEMPLATES_PATH=/mnt/templates
+
+ACCESS_LEVEL=40
+
+```
+
+**GITLAB_TOKEN**: the generated token from the setup step.
+
+**GITLAB_API_URL**: the url your gitlab instance is hosted on.
+
+**HIVE_URL**: the url Hive is hosted on.
+
+**INSECURE_HIVE**: used to verify between service and Hive's certificate, not
+necessary because both are self hosted.
+
+**TEMPLATES_PATH**: the path inside the container that will contain the templates.
+
+**ACCESS_LEVEL**: By default, the service adds the users as developers to new
+repositories, set the env variable ACCESS_LEVEL=40, to add them as maintainers.
+
+[Access request explained Gitlab](https://docs.gitlab.com/ee/api/access_requests.html)
+
+In order for the hive to interact with the assignment service, we must configure its
+endpoint at the `HIVE_API_URL` ENV variable in the `.env` file.
+
+```
+HIVE_API_URL=http://<HIVE instance url>:4000
+```
+
+Notice the **http!** Make sure it is not https. The assignment service expects http
+requests, not https.
+
+Run `./manage_hive.py update`
+
+## Templates:
+
+The 'templates' file contains markdown files for building different descriptions for
+the service to use.
+
+- **NOTE: `git.md` and `short-git.md` files must exist.**
+
+## On Creation data
+
+E.G:
+
+```json
+{
+  "gitlab": {
+    "namespace": "bis-titan/hanichim/bistitan/Python",
+
+    "source_repo": "bis-titan/repo-templates/base-repo",
+
+    "new_repo_name": "The Cloner",
+
+    "base_branch_name": "main",
+
+    "work_branch_name": "dev",
+
+    "detailed_instructions": true
+  }
+}
+```
+
+**namespace**: where to create the users repos.
+
+**source_repo**: the repository to clone from .
+
+**new_repo_name**: the name given to the new repo.
+
+**base_branch_name**: the main branch name (could be any name), the one that the
+student will merge their work from work_branch_name.
+
+**work_branch_name**: the working branch for the exercise, if the working branch and
+base branch are the same, the base branch will be accessible for push requests.
+
+**detailed instructions**: a boolean field that determines whether or not the student
+will see in Hive's UI the exercise detailed instructions or just a link to the gitlab
+repo('git' is the more detailed one and will be chosen if 'detailed_instructions' is
+set to true, if the value is false 'git_short' will be chosen, both are located
+inside the 'Templates' folder and must be named `git.md` and `short-git.md`).
+
+## What happens when the service gets a gitlab request?
+
+1. Creates a subgroup for the user (if it doesn't exist already)
+2. Forks the source_repo and create a new repo named new_repo_name
+3. Adds the user to the new repo
+4. Removes the fork relation
+5. Remove branch protection, if work_branch_name and base_branch_name are the same.

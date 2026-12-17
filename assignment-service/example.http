@@ -1,0 +1,33 @@
+POST http://localhost:3000/
+Content-Type: application/json
+Authorization: Bearer <paste-a-real-access-token-here>
+
+{
+  "user_name": "student-1",
+  "assignment_id": 1845,
+  "exercise_id": 0,
+  "data": {
+    "gitlab": {
+      "namespace": "students/seon/python",
+      "source_repo": "templates/first-template",
+      "new_repo_name": "The Cloner",
+      "base_branch_name": "main",
+      "work_branch_name": "work_branch_name",
+      "detailed_instructions": true
+    },
+    "description": {
+      "instructions": [
+        "python",
+        "C"
+      ],
+      "custom_instructions": "git add .\ngit commit -m\n"
+    }
+  }
+}
+
+
+
+
+
+
+

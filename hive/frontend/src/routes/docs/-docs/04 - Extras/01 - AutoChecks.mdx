@@ -1,0 +1,46 @@
+# Autochecks
+
+> This may be the age of automation, but love is still being made by hand.  
+> -- _Evan Esar_
+
+Autochecks allow us to check the student response automatically.  
+Every time the student submits a response, we would want to automatically check their
+response for basic things like conventions and test, thus saving us a lot of time
+manually checking each and every exercise.
+
+To do this, every time the student submits a response, Hive can magically create a
+docker container which has access to the student's response, and can then check it
+and respond accordingly.
+
+To use autochecks for an exercise, place an autocheck.Dockerfile or
+autocheck.windows.Dockerfile in its directory. Hive will run this docker file for
+every submission on this exercise. Hive will place the student's response at
+`/mnt/input.json` inside the container, and will attempt to read your code's response
+from `/mnt/output.json` after your code exits.
+
+`HIVE_DOCKER_SOCKET_URL` and `HIVE_WINDOWS_DOCKER_SOCKET_URL` can be configured in
+Hive's settings, to use a different docker socket that the same one Hive is running
+on. This is recommended in general, and especially for larger courses (about 20+
+students).
+
+The autocheck.windows.Dockerfile and `HIVE_WINDOWS_DOCKER_SOCKET_URL` setting are
+used to allow running autochecks on Windows. This cannot be same server as the normal
+docker server, since you cannot run both linux and windows containers in parallel.
+
+An exercise cannot contain both autocheck.Dockerfile and autocheck.windows.Dockerfile
+
+It is possible to create a base image, and have all `autocheck.Dockerfile` base on
+that image.  
+The base image can then hold all sorts of testing capabilities: linters, pytest, C++
+tests, etc etc. These can then be configures, for example by creating an
+`autocheck.json` file for every exercise, copying into the docker and storing
+parameters in it, such as:
+
+- Which linter to run?
+- What pytest tests?
+- How should I compile the code?
+- Should I return an answer to the student?
+- What should the answer be? (Done? Autocheck done? Only redos?)
+
+Different courses have creates different solutions, so it's recommended to ask before
+creating a new one!

@@ -1,0 +1,94 @@
+# Basic Terms
+
+- **Queue:** A grouped list of exercises in a specific order.
+- **Help:** A conversation between a student and faculty initiated by the student,
+  can be about an assignment or about more general topics like: a medical request,
+  music request, etc.
+- **Program:** For schools with multiple courses this is the separation between
+  courses (Also known as Course).
+- **Subject:** A subject in the course (Python for example)
+- **Module:** A unit within the subject (i.e. Classes if Python is the subject)
+- **Exercise:** An exercise in the course.
+- **Assignment:** An object which represents the connection between an exercise and a
+  student.
+
+# Hive's Pages
+
+Hive as a faculty member contains 4 main pages:
+
+## Course
+
+The 'Course' page has 3 main areas which are:
+
+- The subjects bar on the top.
+- The module list on the side of the page.
+- and finally, the Module info panel in the middle of the page.
+
+Depending on what you've clicked on (Subject\Module\Exercise) It will contain:
+
+- Queues the module/subject has.
+- Matrix table with all the module's assignments and every student's progression in
+  this module.
+- Info regarding the exercise you've chosen.
+- Help section with all the helps that are listed in this module/subject.
+
+You can send a notification to all students currently working on an exercise from the
+exercise page.
+
+## Help
+
+The 'Help' page contains a list of all the incoming help requests from students in
+one easy to control page that can be filtered and rearranged as needed, by default it
+is ordered from latest to oldest. A "Bulk Response" button exists to allow responding
+at once to all currently filtered helps.
+
+## Chat
+
+The 'Chat' page contains chats with students, the chats can be customized with a
+title, a comment from the faculty, a file that can be attached (Optional) and a
+status (Open, Resolve, Comment). The difference between help and chat is small, Help
+is a conversation opened by the student and can be categorized (since there are a lot
+of helps) and chats are opened by the faculty, a little like helps in reverse. Chats
+can be set to visible to checkers to allow all checkers to access them.
+
+## Schedule
+
+The 'Schedule' page is designed to make it easy to view the upcoming events after a
+compatible ICS file is dropped in the correct path that is listed in the .env file
+under the name: HIVE_CALENDAR_DIRS_PATH.
+
+### Setting Up Auto Schedule
+
+The 'Auto schedule' in Hive needs a few things to function:
+
+- Events that are linked to a level\class through the classe's email address.
+- That class\level to contain students.
+- Queues that are linked to that class/level through the mentor tab.
+
+Once all those needs have been fulfilled, The faculty will press the 'Auto Schedule'
+Button and Hive will start certain exercises for the students based on the events in
+the Schedule tab.
+
+## Mentor
+
+The mentor page is designed to easily view, monitor and edit everything related to
+the course, from the students to the classes, the programs and the queues in the
+course and all the staff.
+
+## Clearance Levels
+
+Hive has multiple clearance levels:
+
+- Admin: the most privileged role within a Hive instance.
+- Segel: Can control most things that are student related (cannot edit other Segel or
+  Checker users, cannot change student passwords).
+- Checker: Like a watered down Segel, doesn't have mentor or chat views, can see only
+  student numbers used for lecturers.
+- Student\Hanich: Gets exercise, solves and submits it. Can open help requests, raise
+  hand and ask to go to the bathroom. Can also view the schedule.
+
+### Dummy Users
+
+The super user you created is a segel and is a super user. If you created a dummy
+course in dev, other users are checker0, segel1 to segel3, checker4 to 6 and hanich7
+to 194. All of those have the password 123.

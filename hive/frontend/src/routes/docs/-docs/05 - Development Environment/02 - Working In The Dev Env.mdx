@@ -1,0 +1,73 @@
+### Backend APIs
+
+To access the backend, a code generation library called [orval](https://orval.dev/)
+is used to create [ReactQuery](https://tanstack.com/query/latest/) hooks that access
+the backend, while preserving type safety. For editable objects, generic Edit and
+Create components are manually created in the folder frontend/app/\_components/rest.
+
+Every change to core that affects the API requires re-generating the hooks, to do
+that run: `./manage_hive.py --env dev generate_api.py`.
+
+### Testing
+
+Hive creates a dummy DB in dev mode for testing. There are multiple useful function
+here:
+
+1. `uv run pre-commit run --all-files` - Runs all linters
+2. `docker compose exec core pytest` - Runs backend tests
+3. `./playwright/playwright.py --workers 20` - Stress test, starts a bunch of chromes
+   that login in as the students of the dummy course גדול and try to submit their
+   current assignment. Make sure to assign a queue for their class before running.
+
+### Upgrading Dependencies
+
+#### Frontend
+
+To upgrade packages:
+
+```sh
+docker compose exec frontend yarn upgrade-interactive
+```
+
+To upgrade yarn itself:
+
+```sh
+docker compose exec frontend yarn set version berry
+```
+
+#### Core
+
+To view all installed packages and their dependencies:
+
+```sh
+uv tree
+```
+
+Choose which package you would like to upgrade and run:
+
+```sh
+uv add <package>@latest
+```
+
+or for dev packages:
+
+```sh
+uv add --dev <package>@latest
+```
+
+To keep package constraints as they are (in the `pyproject.toml`) and only upgrade
+the locked dependencies, run:
+
+```sh
+# All packages
+uv lock --upgrade
+
+# Specifiec package
+uv lock --upgrade-package <package>
+```
+
+## Dummy users
+
+The superuser you created is a segel and is a superuser. Other users are checker0,
+segel1 to segel3, checker4 to 6 and hanich7 to 194. All of those have the
+password 123.

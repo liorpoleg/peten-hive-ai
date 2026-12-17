@@ -1,0 +1,5 @@
+# Also fixes docker build folder permission errors
+.tanstack
+.vite_cache
+.yarn/install-state.gz
+.yarn/unplugged

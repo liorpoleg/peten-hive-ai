@@ -1,0 +1,34 @@
+# What is Hive?
+
+Hive is a comprehensive course managing platform built with the frameworks Vite and
+Django for the front and back end respectively. With Hive, educators can effortlessly
+design and manage adaptable courses tailor-made to each student's unique needs and
+abilities. Hive empowers educators with the ability to review tasks and reassign them
+while also having the ability to monitor students activity in real-time, enabling
+them to dynamically adjust course parameters and content to optimize student
+learning.
+
+# Main features
+
+- Queues: Creating exercise queues that can hold either single exercises, entire
+  modules or other queues, which can be assigned to only one student or any group of
+  students up to the entire course. These queues are also flexible and can be
+  rearranged by the faculty mid-course, even while they are assigned. For
+  differential learning one can duplicate a queue and edit it based on each student's
+  (or group) performance.
+
+- Displaying per student data: Hive keeps a lot of data about each student, some of
+  it shows in places like the matrices and some doesn't have a place yet and will be
+  implemented most likely in the Grafana monitor page. This information can be
+  accessed through the Database (see &lt;hive-URL>/pgadmin when logged on as the
+  admin user). Using this data you can build Grafana / Redash / many more dashboard
+  platforms to display your students' data.
+
+- Managing students during the course: Hive allows the faculty to manage students
+  throughout the course, whether it be when they ask to go to the bathroom\ leave the
+  class for a meeting with a member of the faculty or ask for help from the faculty,
+  all that while tracking the time in order to display accurate information on their
+  performance during the course.
+
+- Customisable: Hive exposes a full api that can be used to build and add scripts or
+  addons onto it.

@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+{% import "_icons.html" as ui %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+
+<h1 class="page-title">Settings</h1>
+<p class="page-lede">
+  What the AI is allowed to do in this course, and where student writing may go to do it.
+</p>
+
+{% if error %}
+  <div class="alert alert--error">
+    {{ ui.icon('error') }}
+    <div><strong>That change was not applied.</strong> {{ error }}</div>
+  </div>
+{% endif %}
+
+<h2 class="section-title">Where student data may go</h2>
+<div class="card">
+  <p class="card__hint">
+    This is the most consequential setting here, and it is yours rather than the deployment's. A
+    provider whose reach exceeds the ceiling is refused before it is stored, and the check reads
+    whatever is set here — so lowering the ceiling takes effect immediately, not at the next
+    restart.
+  </p>
+
+  <form method="post" action="/ai/settings/egress">
+    <label for="ceiling">Egress ceiling</label>
+    <select id="ceiling" name="egress_ceiling" {% if ceiling_locked %}disabled{% endif %}>
+      {% for option in egress_classes %}
+        <option value="{{ option.wire_name }}" {% if ceiling == option %}selected{% endif %}>
+          {{ egress_labels[option.wire_name].name }} ({{ option.wire_name }})
+        </option>
+      {% endfor %}
+    </select>
+
+    <div class="scroll" style="margin-top:16px">
+      <table>
+        <tbody>
+          {% for option in egress_classes %}
+            {% set label = egress_labels[option.wire_name] %}
+            <tr>
+              <th class="nowrap">
+                {{ label.name }}
+                {% if ceiling == option %}<span class="chip chip--on">Current</span>{% endif %}
+              </th>
+              <td>{{ label.description }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="check">
+      <input type="checkbox" id="brief" name="allow_checkers_brief_off_cluster" value="true"
+             {% if allow_checkers_brief %}checked{% endif %} {% if ceiling_locked %}disabled{% endif %} />
+      <div>
+        <label for="brief">Include checker notes with off-host providers</label>
+        <p class="field-hint">
+          <code>checkers_brief</code> is staff context about individual students. Enable this when
+          the configured provider is private course infrastructure you trust, including a managed
+          service such as Azure AI Foundry reached through an internet-routable endpoint. Leaving
+          it off strips these notes from every off-host prompt.
+        </p>
+      </div>
+    </div>
+
+    {% if ceiling_locked %}
+      <div class="alert alert--warning" style="margin-top:16px">
+        {{ ui.icon('lock') }}
+        <div>
+          <strong>This deployment pins the egress ceiling.</strong>
+          It was locked in the sidecar's environment and cannot be changed from this page.
+        </div>
+      </div>
+    {% else %}
+      <div class="actions"><button type="submit">Save ceiling</button></div>
+    {% endif %}
+  </form>
+</div>
+
+<h2 class="section-title">Features</h2>
+<div class="card">
+  <p class="card__hint">
+    Every feature is off until you turn it on here. None of them can post a Done or a Redo — an AI
+    response is clamped to AutoCheck in code, so a human still decides whether work passes.
+  </p>
+  <form method="post" action="/ai/settings/features">
+    {% for name, enabled in features.items() %}
+      {% set label = feature_labels[name] %}
+      <div class="check">
+        <input type="checkbox" id="feature-{{ name }}" name="{{ name }}" value="true"
+               {% if enabled %}checked{% endif %} />
+        <div>
+          <label for="feature-{{ name }}">{{ label.name }}</label>
+          <p class="field-hint">{{ label.description }}</p>
+        </div>
+      </div>
+    {% endfor %}
+    <div class="actions"><button type="submit">Save features</button></div>
+  </form>
+</div>
+
+<h2 class="section-title">Budget</h2>
+<div class="card">
+  <p class="card__hint">
+    How many AI runs one hanich gets on one exercise. The budget is shared across every feature, so
+    a student cannot spend it twice by switching between them, and it refreshes only when a checker
+    sends work back.
+  </p>
+  <form method="post" action="/ai/settings/quota">
+    <div class="row">
+      <div>
+        <label for="with_ac">Exercise with a deterministic autocheck</label>
+        <input id="with_ac" type="number" min="0" name="with_traditional_autocheck"
+               value="{{ quota.with_traditional_autocheck }}" />
+        <p class="field-hint">Fewer runs: the autocheck already gives immediate feedback.</p>
+      </div>
+      <div>
+        <label for="without_ac">Exercise without one</label>
+        <input id="without_ac" type="number" min="0" name="without_traditional_autocheck"
+               value="{{ quota.without_traditional_autocheck }}" />
+        <p class="field-hint">More runs: the AI is the only automatic feedback available.</p>
+      </div>
+    </div>
+    <div class="check">
+      <input type="checkbox" id="gate" name="require_traditional_autocheck_pass" value="true"
+             {% if quota.require_traditional_autocheck_pass %}checked{% endif %} />
+      <div>
+        <label for="gate">Run the AI check only after the autocheck passes</label>
+        <p class="field-hint">
+          Stops the model spending a run explaining a failure the deterministic tests already
+          named precisely.
+        </p>
+      </div>
+    </div>
+    <div class="actions"><button type="submit">Save budget</button></div>
+  </form>
+</div>
+
+<h2 class="section-title">What an AI check does to the status</h2>
+<div class="card">
+  <p class="card__hint">
+    An AI check can never post <code>Done</code> or <code>Redo</code> &mdash; that ceiling is in code
+    and this page cannot lift it. What is still a real choice is whether a check the AI is happy
+    with should move the assignment at all, because <code>AutoCheck</code> is not status-neutral and
+    can advance an exercise that is waiting on autochecks.
+  </p>
+  <form method="post" action="/ai/settings/pass-signal">
+    <label for="pass_signal">When the AI has no concerns</label>
+    <select id="pass_signal" name="pass_signal">
+      {% for option in pass_signals %}
+        <option value="{{ option }}" {% if pass_signal == option %}selected{% endif %}>
+          {{ pass_signal_labels[option].name }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <div class="scroll" style="margin-top:16px">
+      <table>
+        <tbody>
+          {% for option in pass_signals %}
+            {% set label = pass_signal_labels[option] %}
+            <tr>
+              <th class="nowrap">
+                {{ label.name }}
+                {% if pass_signal == option %}<span class="chip chip--on">Current</span>{% endif %}
+              </th>
+              <td>{{ label.description }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="actions"><button type="submit">Save signal</button></div>
+  </form>
+</div>
+
+<h2 class="section-title">AI autocheck titles</h2>
+<div class="card">
+  <p class="card__hint">
+    Choose the heading hanichim and segel see above built-in AI feedback. Each program has its own
+    default; leaving a title blank restores <code>AI review</code>.
+  </p>
+  {% if programs %}
+    {% for program in programs %}
+      <form method="post" action="/ai/settings/autocheck-title" style="margin-bottom:20px">
+        <input type="hidden" name="program_id" value="{{ program.id }}" />
+        <label for="autocheck-title-{{ program.id }}">
+          <span class="content" dir="auto">{{ program.name }}</span>
+        </label>
+        <input id="autocheck-title-{{ program.id }}" name="title" type="text"
+               maxlength="{{ max_autocheck_title_length }}"
+               value="{{ autocheck_titles[program.id] }}" />
+        <div class="actions"><button type="submit">Save title</button></div>
+      </form>
+    {% endfor %}
+  {% else %}
+    <div class="empty">
+      {{ ui.icon('group') }}
+      <p>No programs loaded from Hive.</p>
+      <p class="dim">Titles become editable when the sidecar can read Hive's program list.</p>
+    </div>
+  {% endif %}
+</div>
+
+<h2 class="section-title">Legacy autocheck image token</h2>
+<div class="card">
+  <p class="card__hint">
+    Current Hive versions inject short-lived credentials into the shared autocheck image. This
+    token remains available only for older, manually built exercise images.
+  </p>
+  {% if autocheck_token %}
+    <label for="autocheck_token">Token</label>
+    <input id="autocheck_token" type="text" readonly value="{{ autocheck_token }}" />
+    <p class="field-hint">
+      Generation {{ autocheck_token_generation }}. Shared by every image this course builds, so it
+      identifies the deployment and not a person. Rotating it locks out every image already built
+      until it is rebuilt.
+    </p>
+    <form method="post" action="/ai/settings/autocheck-token/rotate">
+      <div class="actions"><button type="submit">Rotate token</button></div>
+    </form>
+  {% else %}
+    <div class="alert alert--warning">
+      {{ ui.icon('lock') }}
+      <div>
+        <strong>No token can be issued yet.</strong>
+        The token is derived from Hive's own secret key, and this deployment did not pass
+        <code>HIVE_SECRET_KEY</code> through to the sidecar. Everything else on this page still
+        works.
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<h2 class="section-title">Model provider</h2>
+<div class="card">
+  {% if provider %}
+    <div class="chip-row" style="margin-bottom:16px">
+      <span class="chip chip--on">{{ ui.icon('check', 14) }} {{ provider.kind }}</span>
+      <span class="chip">{{ provider.model }}</span>
+      <span class="chip {{ 'chip--warning' if provider.egress_class != ceiling or ceiling.wire_name != 'in_cluster' else '' }}">
+        {{ provider.egress_class.wire_name }}
+      </span>
+    </div>
+  {% else %}
+    <p class="card__hint">
+      No provider is selected, so the sidecar cannot call a model at all. Saving one below does not
+      make any call or spend anything — it records where a call would go.
+    </p>
+  {% endif %}
+
+  <form method="post" action="/ai/settings/provider">
+    <div class="row">
+      <div>
+        <label for="kind">Kind</label>
+        <select id="kind" name="kind">
+          {% for option in provider_kinds %}
+            <option value="{{ option }}" {% if provider_fields.kind == option %}selected{% endif %}>
+              {{ option }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="egress">How far this endpoint reaches</label>
+        <select id="egress" name="egress_class">
+          {% for option in egress_classes %}
+            <option value="{{ option.wire_name }}"
+                    {% if provider_fields.egress_class == option.wire_name %}selected{% endif %}>
+              {{ egress_labels[option.wire_name].name }} ({{ option.wire_name }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <label for="endpoint">Endpoint</label>
+    <input id="endpoint" type="text" name="endpoint"
+           value="{{ provider_fields.endpoint }}" placeholder="http://model:8080" />
+    <p class="field-hint">
+      Declaring a public address as in-cluster is refused: the address is classified independently
+      and has to agree with what you chose above.
+    </p>
+
+    <label for="cred">Environment variable holding the credential</label>
+    <input id="cred" type="text" name="credential_env_var"
+           value="{{ provider_fields.credential_env_var }}" placeholder="HIVE_AI_PROVIDER_KEY" />
+    <p class="field-hint">
+      The name only. The key itself is never written here, so a backup of the state database holds
+      no secret. Detecting models below uses whatever this variable holds inside the container.
+    </p>
+
+    {% if catalog and catalog.note %}
+      <div class="alert alert--info">
+        {{ ui.icon('info') }}
+        <div>{{ catalog.note }}</div>
+      </div>
+    {% endif %}
+
+    <div class="row">
+      <div>
+        <label for="model">Model or deployment name</label>
+        <input id="model" type="text" name="model" list="model-options" autocomplete="off"
+               value="{{ provider_fields.model }}" />
+        {% if catalog and catalog.models %}
+          <datalist id="model-options">
+            {% for choice in catalog.models %}
+              <option value="{{ choice.id }}">{{ choice.description }}</option>
+            {% endfor %}
+          </datalist>
+          <p class="field-hint">
+            {{ catalog.models | length }} detected — start typing to pick one, or type any other
+            name. The list is a convenience, not a restriction.
+          </p>
+        {% else %}
+          <p class="field-hint">
+            Fill in the endpoint and credential above, then detect: the endpoint is asked what it
+            serves and this becomes a picker instead of something to transcribe.
+          </p>
+        {% endif %}
+      </div>
+      <div>
+        <label for="api_version">API version</label>
+        <input id="api_version" type="text" name="api_version" list="api-version-options"
+               autocomplete="off" value="{{ provider_fields.api_version }}" placeholder="Azure only" />
+        {% if catalog and catalog.api_versions %}
+          <datalist id="api-version-options">
+            {% for version in catalog.api_versions | reverse %}
+              <option value="{{ version }}"></option>
+            {% endfor %}
+          </datalist>
+          <p class="field-hint">
+            Detected from the endpoint itself. Left empty, the newest stable one it accepts is
+            used; a version you type here is kept as it is.
+          </p>
+        {% else %}
+          <p class="field-hint">
+            Azure only, and optional even there — detection reads the supported versions off the
+            endpoint. An OpenAI-compatible endpoint has none; leave it blank.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit">Save provider</button>
+      <button type="submit" class="button--text" formaction="/ai/settings/provider/detect">
+        {{ ui.icon('autorenew', 16) }} Detect models and API version
+      </button>
+      <span class="field-hint" style="margin:0">
+        Detecting reads a list from the endpoint using the credential above. It sends no student
+        writing, stores nothing, and is refused above the ceiling like any other call.
+      </span>
+    </div>
+  </form>
+
+  {% if provider %}
+    <form method="post" action="/ai/settings/provider/clear">
+      <div class="actions" style="border-top:1px solid var(--divider); padding-top:16px">
+        <button class="button--danger" type="submit">Remove this provider</button>
+        <span class="field-hint" style="margin:0">
+          Removing it leaves the sidecar unable to call any model, and is what unblocks lowering the
+          ceiling below this provider's reach.
+        </span>
+      </div>
+    </form>
+  {% endif %}
+</div>
+
+{% endblock %}

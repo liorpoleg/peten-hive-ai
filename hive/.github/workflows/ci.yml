@@ -1,0 +1,136 @@
+name: CI
+run-name: CI triggered by @${{ github.actor }}
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  ci:
+    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+
+      - name: Compute dependency file hashes
+        id: deps-hash
+        run: |
+          echo "core=$(sha256sum core/pyproject.toml core/uv.lock core/base.Dockerfile | sha256sum | cut -d' ' -f1)" >> $GITHUB_OUTPUT
+          echo "frontend=$(sha256sum frontend/package.json frontend/yarn.lock frontend/base.Dockerfile | sha256sum | cut -d' ' -f1)" >> $GITHUB_OUTPUT
+          echo "powersync=$(sha256sum images/powersync/base.Dockerfile | sha256sum | cut -d' ' -f1)" >> $GITHUB_OUTPUT
+
+      - name: Restore cached core base image
+        id: cache-core-base
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/core-base.tar
+          key: core-base-${{ steps.deps-hash.outputs.core }}
+
+      - name: Restore cached frontend base image
+        id: cache-frontend-base
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/frontend-base.tar
+          key: frontend-base-${{ steps.deps-hash.outputs.frontend }}
+
+      - name: Restore cached powersync base image
+        id: cache-powersync-base
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/powersync-base.tar
+          key: powersync-base-${{ steps.deps-hash.outputs.powersync }}
+
+      - name: Load cached core base image
+        if: steps.cache-core-base.outputs.cache-hit == 'true'
+        run: docker load -i /tmp/core-base.tar
+
+      - name: Load cached frontend base image
+        if: steps.cache-frontend-base.outputs.cache-hit == 'true'
+        run: docker load -i /tmp/frontend-base.tar
+
+      - name: Load cached powersync base image
+        if: steps.cache-powersync-base.outputs.cache-hit == 'true'
+        run: docker load -i /tmp/powersync-base.tar
+
+      - name: Build core base image
+        if: steps.cache-core-base.outputs.cache-hit != 'true'
+        run: |
+          docker compose -f docker-compose-dependencies.yaml build core-base
+          docker save hive/core-base -o /tmp/core-base.tar
+
+      - name: Save core base image to cache
+        if: steps.cache-core-base.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/core-base.tar
+          key: core-base-${{ steps.deps-hash.outputs.core }}
+
+      - name: Build frontend base image
+        if: steps.cache-frontend-base.outputs.cache-hit != 'true'
+        run: |
+          docker compose -f docker-compose-dependencies.yaml build frontend-base
+          docker save hive/frontend-base -o /tmp/frontend-base.tar
+
+      - name: Save frontend base image to cache
+        if: steps.cache-frontend-base.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/frontend-base.tar
+          key: frontend-base-${{ steps.deps-hash.outputs.frontend }}
+
+      - name: Build powersync base image
+        if: steps.cache-powersync-base.outputs.cache-hit != 'true'
+        run: |
+          docker compose -f docker-compose-dependencies.yaml build powersync-base
+          docker save hive/powersync-base -o /tmp/powersync-base.tar
+
+      - name: Save powersync base image to cache
+        if: steps.cache-powersync-base.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/powersync-base.tar
+          key: powersync-base-${{ steps.deps-hash.outputs.powersync }}
+
+      - name: Build images
+        run: docker compose -f docker-compose.yaml -f docker-compose.ci.yaml build core frontend powersync database redis
+
+      # Frontend lints
+      - name: Run prettier
+        run: docker compose -f docker-compose.yaml -f docker-compose.ci.yaml run --rm frontend yarn prettier --config=.prettierrc.json --check .
+
+      - name: Run eslint
+        run: docker compose -f docker-compose.yaml -f docker-compose.ci.yaml run --rm frontend yarn lint
+
+      # Backend lints
+      - name: Start core
+        run: docker compose up -d core
+
+      - name: Run ruff linter
+        run: docker compose exec core ruff check --force-exclude core
+
+      - name: Run ruff formatter
+        run: docker compose exec core ruff format --check --force-exclude core
+
+      - name: Run mypy
+        run:
+          docker compose exec core env TYPE_CHECKING=True mypy
+          --config-file=pyproject.toml .
+
+      # Backend tests
+      - name: Run backend tests
+        run: docker compose exec core pytest -x
+
+      # PowerSync integration tests
+      - name: Start PowerSync
+        run: docker compose up -d --force-recreate powersync
+
+      - name: Run migrations and seed e2e data
+        run: |
+          docker compose exec core python manage.py migrate
+          docker compose exec core python manage.py e2e_db
+
+      - name: Run PowerSync e2e tests
+        run: docker compose -f docker-compose.yaml -f docker-compose.ci.yaml run --rm frontend yarn test

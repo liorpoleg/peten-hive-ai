@@ -1,0 +1,88 @@
+## Creating and editing a course
+
+Hive5 was designed to allow easy transition between semesters - changes made by staff
+for one semester should be preserved for the next in an intuitive manner.
+
+A course's hierarchy is built as such from the highest level to its lowest:
+
+1. Program
+
+2. Subject
+
+3. Module
+
+4. Queue
+
+5. Assignment/Exercise
+
+When making an exercise, the method to attaching a PDF file is as follows:
+
+Inside the exercise folder in the file system a PDF document named exactly
+'hanich.pdf' needs to be placed, this file will be accessible through the view and
+download button on the exercise.
+
+### Creating Programs
+
+**Name**: The program's name.
+
+**Auto Toilet:** whether or not a toilet request will be approved automatically.
+
+**Auto schedule**: whether or not to open queues automatically based on the schedule.
+
+**Students see schedule**: if disabled, students cannot see the schedule at all.
+
+**Students see only today**: when checking the schedule, students cannot browse
+through days.
+
+**Students see ע”ע names**: if disabled every ע”ע just shows ע”ע to the students
+instead of showing the subject.
+
+**Students see only their schedule**: when enabled students will see only the
+schedule for the classes they are a part of in the Schedule page.
+
+**Location**: the name of the folder of the program you create inside the outer
+folder that contains all the programs. (E.G: for testing purpose the outer folder is
+dummy and one of the locations can be דוגמה)
+
+**Checker**: The user whose name will be shown to students in case “Hide Checker
+Name” is checked (on helps, chats, assignments etc.)
+
+### Creating Subjects
+
+**Program**: The program in which the subject will be placed.
+
+**Symbol**: The shortened name that the subject will have in the navbar (this is what
+the students see).
+
+**Name**: The name of the subject (hidden from students).
+
+**Color**: The program's color (shows in navbar and in the schedule).
+
+### Creating Modules
+
+**Order**: The place of the module in the modules sidebar.
+
+**Name**: The name of the module.
+
+### Creating exercises
+
+**Order**: The place an exercise will have when it is in a module that is inside
+another queue.
+
+**Name**: the name of the exercise.
+
+**Expected** **duration**: the amount of time expected from the student to finish the
+exercise on average (optional).
+
+**Download button**: show a download button if there is something the student should
+be able to download.
+
+**Preview button**: Show a preview of the attached file.
+
+**Enable autodone**: Enable or disable automatic classification as done when an
+assignment has been sent.
+
+**Tag**: meant to help faculty, for any purpose that helps you (A,B,C exercises,
+messages on the exercise - “reflection not an exercise”, etc.) - optional
+
+**On creation data**: data to send the “Gitlab Service” (OPTIONAL)

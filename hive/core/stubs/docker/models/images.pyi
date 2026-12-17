@@ -1,0 +1,6 @@
+class Image: ...
+
+class Images:
+    def build(
+        self, path: str, dockerfile: str, rm: bool, forcerm: bool, tag: str, pull: bool = False
+    ) -> list[Image]: ...

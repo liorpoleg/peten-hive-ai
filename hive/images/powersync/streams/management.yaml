@@ -1,0 +1,15 @@
+# Management app streams
+
+# Staff: all management data
+staff_management:
+  auto_subscribe: false
+  queries:
+    - >
+      SELECT id::text as id, name, type, program_id
+      FROM management_class
+      WHERE is_staff()
+    - >
+      SELECT id::text as id, first_name, last_name, clearance
+      FROM management_courseuser
+      WHERE clearance >= 2
+        AND is_staff()

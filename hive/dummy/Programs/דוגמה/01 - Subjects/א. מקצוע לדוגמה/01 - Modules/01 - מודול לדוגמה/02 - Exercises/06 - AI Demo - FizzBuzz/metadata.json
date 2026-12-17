@@ -1,0 +1,17 @@
+{
+    "patbas": "On Done",
+    "preview": "Markdown",
+    "download": false,
+    "autodone": false,
+    "tags": [],
+    "on_creation_data": {},
+    "expected_duration": null,
+    "autocheck_tag": "",
+    "ai_autocheck": {
+        "enabled": true,
+        "default_review": true,
+        "student_visible": true
+    },
+    "patbas_preview": "Disabled",
+    "segel_brief": "Expected: a function fizzbuzz(n) returning a list of strings for 1..n. Multiples of 3 -> 'Fizz', of 5 -> 'Buzz', of both -> 'FizzBuzz'. Look for: correct order of checks (15 before 3/5), no hard-coded output, clear names, a main guard, and at least a basic test."
+}

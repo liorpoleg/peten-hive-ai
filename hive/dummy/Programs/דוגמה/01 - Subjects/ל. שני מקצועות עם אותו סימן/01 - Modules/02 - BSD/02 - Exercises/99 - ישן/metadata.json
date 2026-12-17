@@ -1,0 +1,14 @@
+{
+    "patbas": "Never",
+    "preview": "PDF",
+    "download": true,
+    "autodone": false,
+    "tags": [],
+    "on_creation_data": {
+        "Hi": "hello"
+    },
+    "expected_duration": null,
+    "autocheck_tag": "",
+    "patbas_preview": "Disabled",
+    "segel_brief": ""
+}

@@ -1,0 +1,26 @@
+services:
+  nginx-base:
+    build:
+      context: images/nginx
+      target: base
+      dockerfile: base.Dockerfile
+      args:
+        ENABLED_MODULES: zip
+    image: hive/nginx-base
+  core-base:
+    build:
+      context: core
+      target: base
+      dockerfile: base.Dockerfile
+    image: hive/core-base
+  frontend-base:
+    build:
+      context: frontend
+      target: base
+      dockerfile: base.Dockerfile
+    image: hive/frontend-base
+  powersync-base:
+    build:
+      context: images/powersync
+      dockerfile: base.Dockerfile
+    image: hive/powersync-base

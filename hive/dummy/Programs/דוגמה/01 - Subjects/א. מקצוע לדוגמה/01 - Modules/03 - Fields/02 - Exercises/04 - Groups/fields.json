@@ -1,0 +1,56 @@
+[
+    {
+        "name": "Comment",
+        "description": "",
+        "metadata": {},
+        "type": "text",
+        "order": 0,
+        "required": false,
+        "staff_responses": true,
+        "hanich_responses": true,
+        "segel_only": false,
+        "has_value": true,
+        "lower_limit": null,
+        "upper_limit": null,
+        "choices": [],
+        "groups": [
+            "\u05e7\u05e6\u05ea \u05d7\u05e0\u05d9\u05db\u05d9\u05dd"
+        ]
+    },
+    {
+        "name": "Easy",
+        "description": "",
+        "metadata": {},
+        "type": "number",
+        "order": 1,
+        "required": false,
+        "staff_responses": false,
+        "hanich_responses": true,
+        "segel_only": false,
+        "has_value": true,
+        "lower_limit": 0,
+        "upper_limit": 10,
+        "choices": [],
+        "groups": [
+            "\u05de\u05ea\u05d7\u05d9\u05dc\u05d9\u05dd"
+        ]
+    },
+    {
+        "name": "Hard",
+        "description": "",
+        "metadata": {},
+        "type": "number",
+        "order": 2,
+        "required": false,
+        "staff_responses": false,
+        "hanich_responses": true,
+        "segel_only": false,
+        "has_value": true,
+        "lower_limit": 0,
+        "upper_limit": 10,
+        "choices": [],
+        "groups": [
+            "\u05de\u05ea\u05e7\u05d3\u05de\u05d9\u05dd"
+        ]
+    }
+]

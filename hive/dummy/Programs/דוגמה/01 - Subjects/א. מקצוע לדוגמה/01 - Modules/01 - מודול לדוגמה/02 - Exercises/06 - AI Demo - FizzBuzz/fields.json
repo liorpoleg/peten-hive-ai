@@ -1,0 +1,50 @@
+[
+    {
+        "name": "Solution",
+        "description": "Paste your full Python solution here.",
+        "metadata": {},
+        "type": "text",
+        "order": 0,
+        "required": true,
+        "staff_responses": false,
+        "hanich_responses": true,
+        "segel_only": false,
+        "has_value": true,
+        "lower_limit": null,
+        "upper_limit": null,
+        "choices": null,
+        "groups": []
+    },
+    {
+        "name": "Code quality",
+        "description": "1 = does not work / no direction; 2 = partly works; 3 = works with style issues; 4 = correct, clean, and understood",
+        "metadata": {},
+        "type": "number",
+        "order": 1,
+        "required": false,
+        "staff_responses": true,
+        "hanich_responses": false,
+        "segel_only": true,
+        "has_value": true,
+        "lower_limit": 1,
+        "upper_limit": 4,
+        "choices": null,
+        "groups": []
+    },
+    {
+        "name": "Comment",
+        "description": "Feedback",
+        "metadata": {},
+        "type": "text",
+        "order": 2,
+        "required": false,
+        "staff_responses": true,
+        "hanich_responses": true,
+        "segel_only": false,
+        "has_value": true,
+        "lower_limit": null,
+        "upper_limit": null,
+        "choices": null,
+        "groups": []
+    }
+]

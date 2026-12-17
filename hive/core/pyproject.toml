@@ -1,0 +1,222 @@
+[project]
+name = "core"
+version = "7.2.0"
+description = "Hive's main backend, responsible for assignmnets"
+authors = [{ name = "Hive Dev Team" }]
+requires-python = "~=3.13.0"
+dependencies = [
+    "celery[redis]>=5.5.3",
+    "django>=5.2.4",
+    "django-cors-headers>=4.7.0",
+    "django-debug-toolbar>=5.2.0",
+    "django-environ>=0.12.0",
+    "django-extensions>=4.1",
+    "django-filter>=25.1",
+    "django-model-utils>=5.0.0",
+    "django-pgtrigger>=4.15.3",
+    "django-prometheus>=2.4.1",
+    "django-redis>=6.0.0",
+    "djangorestframework>=3.16.0",
+    "djangorestframework-simplejwt>=5.5.1",
+    "docker>=7.2.0",
+    "drf-spectacular>=0.27.2",
+    "drf-spectacular-sidecar>=2025.7.1",
+    "drf-standardized-errors[openapi]>=0.15.0",
+    "gunicorn>=23.0.0",
+    "icalevents>=0.3.1",
+    "ipython>=9.4.0",
+    "ldap3>=2.9.1",
+    "opentelemetry-distro>=0.50b0",
+    "opentelemetry-exporter-otlp>=1.29.0",
+    "opentelemetry-instrumentation-celery>=0.50b0",
+    "opentelemetry-instrumentation-django>=0.50b0",
+    "opentelemetry-instrumentation-psycopg2>=0.50b0",
+    "opentelemetry-instrumentation-redis>=0.50b0",
+    "psycopg2>=2.9.10",
+    "redis>=5.2.1",
+    "supervisor>=4.2.5",
+    "toml>=0.10.2",
+]
+
+[dependency-groups]
+dev = [
+    "bump-my-version>=1.2.0",
+    "celery-types>=0.23.0",
+    "debugpy>=1.8.18",
+    "django-filter-stubs>=0.1.3",
+    "django-stubs>=5.2.5",
+    "djangorestframework-stubs>=3.16.4",
+    "factory-boy>=3.3.3",
+    "mypy>=1.16.1",
+    "pre-commit>=4.2.0",
+    "pytest-cov>=6.2.1",
+    "pytest-django>=4.11.1",
+    "ruff>=0.12.2",
+    "types-factory-boy>=0.4.1",
+    "types-ldap3>=2.9.13.20250622",
+    "types-toml>=0.10.8.20240310",
+]
+
+[tool.bumpversion]
+current_version = "7.2.0"
+commit = true
+tag = true
+tag_name = "v{new_version}"
+
+[[tool.bumpversion.files]]
+filename = "uv.lock"
+search = "name = \"core\"\nversion = \"{current_version}\""
+replace = "name = \"core\"\nversion = \"{new_version}\""
+
+[[tool.bumpversion.files]]
+filename = "../frontend/package.json"
+search = '"version": "{current_version}"'
+replace = '"version": "{new_version}"'
+
+[[tool.bumpversion.files]]
+filename = "../api/core.yaml"
+search = "version: {current_version}"
+replace = "version: {new_version}"
+
+[[tool.bumpversion.files]]
+filename = "../CHANGELOG.md"
+search = "## Unreleased"
+replace = "## Unreleased\n\n## {new_version}"
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = [
+    "stubs",
+    # these are auto-generated, no need to fix them
+    "core/*/migrations",
+]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    # Checks that function arguments are annotated with a more specific type than Any.
+    "ANN401",
+    # Checks for the absence of trailing commas. see https://docs.astral.sh/ruff/rules/missing-trailing-comma/#formatter-compatibility
+    "COM812",
+    # pydocstyle - styling docstrings. this recommends A LOT of changes.
+    "D",
+    # Checks that a __str__ method is defined in Django models.
+    "DJ008",
+    # Checks for lines that exceed the specified maximum character length. Ignoring because ruff formatter fixes this.
+    "E501",
+    # flake8-errmsg
+    "EM",
+    # Checks for uses of f-strings to format logging messages.
+    "G004",
+    # flake8-use-pathlib. This should probably happen, but in a different PR.
+    "PTH",
+    # Checks for uses of cryptographically weak pseudo-random number generators. We don't use random for cryptogarphy.
+    "S311",
+    # Checks for long exception messages that are not defined in the exception class itself. Most exceptions aren't our own.
+    "TRY003",
+    # Checks for use of standalone type variables and parameter specifications in generic classes.
+    # We use typevars for this, instead of a generic tyep parameter in each class.
+    "UP046",
+    # Checks for use of standalone type variables and parameter specifications in generic classes.
+    # We use typevars for this, instead of a generic tyep parameter in each function.
+    "UP047",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"core/utils/management/commands/*" = [
+    # we sometimes print in `commands`, they are just scripts so that doesn't bother us.
+    "T201",
+]
+"core/*/apps.py" = [
+    # apps "ready" function import only to make sure the module is set up correctly, but doesn't use the imported module
+    "F401",
+    # apps "ready" function import to make sure the module is set up correctly, so it can't be at the top level scope
+    "PLC0415",
+]
+"core/*/filters.py" = [
+    # django's filters have arguments in the signature we don't always need
+    "ARG002",
+]
+"core/*/filtersets.py" = [
+    # django's filtersets have arguments in the signature we don't always need
+    "ARG002",
+    # django requires mutable class default, so we can't not use that
+    "RUF012",
+]
+"core/*/models.py" = [
+    # django requires mutable class default, so we can't not use that
+    "RUF012",
+]
+"core/*/serializers.py" = [
+    # django's serializers have arguments in the signature we don't always need
+    "ARG002",
+    # django requires mutable class default, so we can't not use that
+    "RUF012",
+]
+"core/*/signals.py" = [
+    # django's signals have arguments in the signature we don't always need
+    "ARG001",
+]
+"core/*/views.py" = [
+    # django's views have arguments in the signature we don't always need
+    "ARG002",
+    # django requires mutable class default, so we can't not use that
+    "RUF012",
+]
+"core/tests/*.py" = [
+    # some tests need many fixtures
+    "PLR0913",
+    # some tests are just long, and require many statements
+    "PLR0915",
+    # we don't really care the numbers here are "magic", it's just a test file
+    "PLR2004",
+    # we have to use assert for tests :)
+    "S101",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.mypy]
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+mypy_path = "$MYPY_CONFIG_FILE_DIR,$MYPY_CONFIG_FILE_DIR/stubs"
+
+# Ensure full coverage
+strict = true
+disallow_untyped_calls = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_decorators = true
+check_untyped_defs = true
+
+# Restrict dynamic typing
+disallow_any_generics = true
+disallow_subclassing_any = true
+warn_return_any = true
+
+# Know exactly what you're doing
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_unused_configs = true
+warn_unreachable = true
+show_error_codes = true
+
+# Explicit is better than implicit
+no_implicit_optional = true
+
+# Prevent modules from being skipped
+ignore_missing_imports = false
+disallow_any_unimported = true
+
+# Don't check migrations
+exclude = "([a-zA-Z]*/migrations/(.)*)|.venv"
+
+[tool.django-stubs]
+django_settings_module = "core.settings"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "core.settings"
+addopts = "-vv"
+filterwarnings = "ignore::django.utils.deprecation.RemovedInDjango60Warning:rest_framework"

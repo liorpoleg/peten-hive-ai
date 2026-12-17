@@ -1,0 +1,18 @@
+# Course app streams
+
+# Staff: all course data
+staff_course:
+  auto_subscribe: false
+  queries:
+    - >
+      SELECT id::text as id, name
+      FROM course_program
+      WHERE is_staff()
+    - >
+      SELECT id::text as id, name, symbol, color, parent_program_id
+      FROM course_subject
+      WHERE is_staff()
+    - >
+      SELECT id::text as id, name, "order", parent_subject_id
+      FROM course_module
+      WHERE is_staff()

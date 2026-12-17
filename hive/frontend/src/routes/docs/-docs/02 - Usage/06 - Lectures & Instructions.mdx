@@ -1,0 +1,100 @@
+# Lectures & instructions
+
+Hive supports rendering markdown. This is used for all responses and descriptions,
+and also can be used for presentations and exercise instructions.
+
+Just as exercises can be added to queues, so can lectures - but they will not create
+a visibile assignment. Assigning a lecture to student is used to allow students to
+access the lecture files.
+
+Each exercise and lecture can be configured to allow students to download files,
+patbas, and also to view instructions or presentations - either markdown or pdf.
+
+## PDF & Downloads
+
+PDF previews are displayed as is. Downloads & Patbases can be pre-zipped or a folder
+zipped on the fly.
+
+It is recommened to use a folder, to prevent data duplication.
+
+## Markdown
+
+All files in the `HIVE_EXERCISE_MD_FOLDER_PATH` folder are accessible to students, if
+markdown preview is enabled. In lectures, the main markdown file will be rendered
+using [reveal.js](https://revealjs.com/markdown/). In exercise it will just be
+rendered as markdown.
+
+Charts using [chart.js](https://www.chartjs.org/docs/latest/) can be added by adding
+a code element with their json configuration as such (this does not support running
+JS of course, only JSON):
+
+````
+```json chart
+````
+
+```json
+{
+  "type": "pie",
+  "data": {
+    "labels": ["Red", "Blue", "Yellow"],
+    "datasets": [
+      {
+        "label": "My First Dataset",
+        "data": [300, 50, 100],
+        "backgroundColor": [
+          "rgb(255, 99, 132)",
+          "rgb(54, 162, 235)",
+          "rgb(255, 205, 86)"
+        ],
+        "hoverOffset": 4
+      }
+    ]
+  }
+}
+```
+
+````
+```
+````
+
+[Mermaid](https://mermaid.js.org/intro/) UML can also be used:
+
+````
+```mermaid
+````
+
+```mermaid
+sequenceDiagram
+    participant Alice
+    participant Bob
+    Alice->>John: Hello John, how are you?
+    loop HealthCheck
+        John->>John: Fight against hypochondria
+    end
+    Note right of John: Rational thoughts <br/>prevail!
+    John-->>Alice: Great!
+    John->>Bob: How about you?
+    Bob-->>John: Jolly good!
+```
+
+````
+```
+````
+
+A stylesheet can be added to hive's static directory, and selected when editing the
+exericse or lecture throught the `style` field.
+
+Samples are available in the dummy course.
+
+## Presenting in class
+
+Staff users can open presentations in presenter view using the fullscreen button. For
+this purpose, presentations can include presenter notes, by writing `Note:`. These
+are stripped when students access the presentaions.
+
+If you feel uncomfortable opening Hive with staff permissions on the computer used in
+class to present to students, create a student user and mark it as "Teacher". This
+student can be added to classes (so they will only have the same lectures open as the
+students), and has the same permissions as a student (no access to queues and
+matrixes) - but can still view presenter notes and enter fullscreen mode. Current
+exercise popup is disabled for this user.

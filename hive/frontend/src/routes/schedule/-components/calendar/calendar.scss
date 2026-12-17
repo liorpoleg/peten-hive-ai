@@ -1,0 +1,191 @@
+// React Big Calendar Hive theme overrides
+// Import base styles as-is, then override with CSS custom properties
+// for runtime theming via MUI (set on the wrapper Box).
+
+// Non-color variable overrides
+$event-border-radius: 4px;
+$event-padding: 0;
+
+// Base styles
+@import "react-big-calendar/lib/sass/styles";
+@import "react-big-calendar/lib/addons/dragAndDrop/styles";
+
+// ---------- Runtime theme overrides (CSS custom properties) ----------
+
+.rbc-calendar {
+  background-color: var(--cal-bg);
+  color: var(--cal-fg);
+  height: 100%;
+}
+
+.rbc-header {
+  font-weight: bold;
+  border-bottom-color: var(--cal-border);
+  border-right-color: var(--cal-border);
+}
+
+.rbc-today {
+  background-color: var(--cal-muted);
+  background-clip: padding-box;
+}
+
+// ---------- Drag-and-drop ----------
+
+// Show a faded ghost at the original position while dragging (default hides it).
+.rbc-addons-dnd .rbc-addons-dnd-dragged-event {
+  opacity: 0.3;
+}
+
+// ---------- Events ----------
+
+.rbc-event,
+.rbc-slot-selection {
+  box-shadow: 2px 2px 2px hsl(var(--primary) / 0.3);
+  background-color: var(--cal-primary);
+  color: var(--cal-fg);
+  outline: 0 solid var(--cal-bg);
+  cursor: pointer;
+  transition: outline-width 0.2s cubic-bezier(0.165, 0.84, 0.44, 1);
+  overflow: hidden;
+  padding: 0;
+}
+
+.rbc-event {
+  &.rbc-selected {
+    background-color: var(--cal-primary);
+    outline: 3px solid rgba(117, 117, 241, 0.687);
+  }
+
+  &:focus {
+    padding: 0;
+  }
+
+  &:hover {
+    background-color: var(--cal-ring);
+  }
+
+  &-label {
+    display: none;
+  }
+
+  &-overlaps {
+    box-shadow: -1px 1px 5px 0 var(--cal-primary-fg);
+  }
+}
+
+.rbc-slot-selection {
+  background-color: var(--cal-primary);
+}
+
+// ---------- Time view ----------
+
+.rbc-time-view {
+  border: none;
+
+  .rbc-time-gutter {
+    color: var(--cal-muted-fg);
+  }
+
+  // Collapse all-day row when empty, expand when events are present
+  .rbc-allday-cell {
+    display: none;
+
+    &:has(.rbc-row-segment) {
+      display: block;
+    }
+  }
+
+  .rbc-allday-events {
+    position: relative;
+    z-index: 4;
+  }
+}
+
+.rbc-time-header {
+  background-color: var(--cal-card);
+  border-bottom: 1px solid var(--cal-border);
+
+  > .rbc-row:first-child {
+    border-bottom-color: var(--cal-border);
+  }
+}
+
+// Force all base borders in the header to use our theme color
+.rbc-time-header-content,
+.rbc-time-header-content .rbc-header {
+  border-color: var(--cal-border);
+}
+
+.rbc-row-resource {
+  border-bottom-color: var(--cal-border);
+
+  .rbc-header {
+    background-color: var(--cal-card);
+    color: var(--cal-fg);
+    border-color: var(--cal-border);
+  }
+}
+
+.rbc-time-header-content > .rbc-row.rbc-row-resource {
+  border-bottom-color: var(--cal-border);
+}
+
+.rbc-time-content {
+  border-top: 2px solid var(--cal-border);
+  container-type: size;
+
+  > * + * > * {
+    border-left-color: var(--cal-border);
+  }
+}
+
+// 17 visible hours (07:00–23:59) should fill the scroll viewport.
+// Container query units (cqh) reference .rbc-time-content's visible height.
+.rbc-timeslot-group {
+  border-bottom-color: var(--cal-border);
+  font-size: 14px;
+  min-height: calc(100cqh / 17);
+}
+
+.rbc-time-gutter,
+.rbc-time-header-gutter {
+  background-color: var(--cal-card);
+  color: var(--cal-muted-fg);
+}
+
+// Reduce border by 1px in day view so grid lines match week view.
+.rbc-time-view-resources .rbc-time-content {
+  border-top-width: 1px;
+}
+
+// Override hardcoded styles in resource view (base uses .rbc-time-view-resources selectors)
+.rbc-time-view-resources {
+  .rbc-time-gutter,
+  .rbc-time-header-gutter {
+    background-color: var(--cal-card);
+    border-right-color: var(--cal-border);
+  }
+}
+
+// ---------- Day slot ----------
+
+.rbc-day-bg {
+  background-color: var(--cal-bg);
+  border-right: 1px solid var(--cal-border);
+}
+
+.rbc-day-slot {
+  .rbc-event {
+    border: 1px solid hsla(var(--primary), 0.9);
+  }
+
+  .rbc-time-slot {
+    border-top: 1px solid hsla(var(--border), 0.5);
+  }
+}
+
+// ---------- Current time ----------
+
+.rbc-current-time-indicator {
+  background-color: var(--cal-destructive) !important;
+}

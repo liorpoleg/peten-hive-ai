@@ -1,0 +1,50 @@
+# Important Files
+
+**api:** Includes a file that contains all the api calls of Hive generated
+automatically.
+
+**core:** A folder that includes all the code of the back end of Hive's code.
+
+**db:** A folder that includes dummy data for development use, this needs to be
+changed in the .env file to a different path where the real course db data should be
+located and be backed up.
+
+**dummy:** A folder that includes a dummy course data, the programs, the modules and
+the assignments, this needs to be changed in the .env file to a different path where
+the real course data is.
+
+**frontend:** Includes all the code of the front end of Hive's code.
+
+**Images:** Includes all of the docker images that Hive uses when it is set up.
+
+**media:** Contains all the media (files etc..) that the student and the faculty
+attach.
+
+**playwright:** Contains stress tests for Hive's frontend.
+
+**ssl:** Needs to be configured, should contain keys to use HTTPS protocol with Hive.
+
+**static:** Includes images that are used for logos and such.
+
+**Hive.code-workspace:** A configuration file that when opened in a code editor,
+opens the workspace for Hive.
+
+**manage_hive.py:** A python file that bundles scripts and contains them in one
+single easy to use file, instead of running multiple commands for each task the user
+wants to make.
+
+**.env:** The environment variables file.
+
+## IMPORTANT NOTE
+
+Hive loads its course data from the filesystem, based on the directory tree and json
+files. Hive only reads this data on creation of programs/subjects/modules/exercises,
+and writes back to the disk once a week. But, it does not sync with it - changes made
+to the disk after loading will be ignored and possibly overwritten by Hive.
+
+Unlike metadata, the exercise files themselves are served directly from the disk.
+Hive does not load them, just redirects to them, so changes to these files will be
+visible to students immediately.
+
+The directory tree and file names can be configures using the env settings, see the
+.env file and the dummy course for examples.

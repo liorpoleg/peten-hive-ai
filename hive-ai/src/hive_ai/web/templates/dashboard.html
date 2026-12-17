@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% import "_icons.html" as ui %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+
+<h1 class="page-title">Overview</h1>
+<p class="page-lede">
+  What the AI can currently do in this course, and how far student writing is allowed to travel to
+  do it. Everything here is off until someone turns it on.
+</p>
+
+{#- The three facts that decide whether anything can happen at all. A course with no provider and
+    no features enabled is inert, and that should be readable in one glance rather than inferred
+    from four cards further down. -#}
+<div class="grid">
+  <div class="card">
+    <p class="stat__label">Student data may reach</p>
+    <p class="stat__value stat__value--sm">{{ egress_label.name }}</p>
+    <p class="stat__note">{{ egress_label.description }}</p>
+  </div>
+
+  <div class="card">
+    <p class="stat__label">Model provider</p>
+    {% if provider %}
+      <p class="stat__value stat__value--sm">{{ provider.model }}</p>
+      <p class="stat__note">{{ provider.kind }} · {{ provider.endpoint }}</p>
+    {% else %}
+      <p class="stat__value stat__value--sm dim">None selected</p>
+      <p class="stat__note">No model call is possible in this state.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <p class="stat__label">Features on</p>
+    <p class="stat__value">{{ features.values() | select | list | length }} <span class="dim" style="font-size:1rem">of {{ features | length }}</span></p>
+    <p class="stat__note">
+      {% if features.values() | select | list %}
+        <a href="/ai/settings">Review what is enabled</a>
+      {% else %}
+        Nothing student-visible is running.
+      {% endif %}
+    </p>
+  </div>
+</div>
+
+{#- The one exception the egress ceiling does not cover on its own, so it is stated rather than
+    left for someone to deduce from the settings page. -#}
+{% if not redaction.include_checkers_brief %}
+  <div class="alert alert--info">
+    {{ ui.icon('hidden') }}
+    <div>
+      <strong>Checker notes are not included with this provider.</strong>
+      This course has not enabled <code>checkers_brief</code> for off-host model context. Staff can
+      enable it in Settings when the configured provider is private course infrastructure they
+      trust.
+    </div>
+  </div>
+{% endif %}
+
+<h2 class="section-title">Features</h2>
+<div class="card">
+  {% for name, enabled in features.items() %}
+    {% set label = feature_labels[name] %}
+    <div class="list-row">
+      <div class="list-row__main">
+        <p class="list-row__title">{{ label.name }}</p>
+        <p class="list-row__meta">{{ label.description }}</p>
+      </div>
+      {% if enabled %}
+        <span class="chip chip--on">{{ ui.icon('check', 14) }} On</span>
+      {% else %}
+        <span class="chip chip--off">{{ ui.icon('off', 14) }} Off</span>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3 class="card__title">{{ ui.icon('savings', 20) }} Budget per hanich</h3>
+    <p class="card__hint">
+      One budget per student per exercise, shared across every feature. It refreshes when a checker
+      sends work back, never when a student resubmits.
+    </p>
+    <table>
+      <tbody>
+        <tr>
+          <th>Exercise with an autocheck</th>
+          <td class="nowrap">{{ quota.with_traditional_autocheck }} runs</td>
+        </tr>
+        <tr>
+          <th>Exercise without one</th>
+          <td class="nowrap">{{ quota.without_traditional_autocheck }} runs</td>
+        </tr>
+        <tr>
+          <th>Wait for the autocheck to pass</th>
+          <td class="nowrap">{{ "Yes" if quota.require_traditional_autocheck_pass else "No" }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 class="card__title">{{ ui.icon('autorenew', 20) }} Ingest</h3>
+    {% if ingest %}
+      <p class="card__hint">
+        Polls Hive for changed assignments. It records what it sees and triggers nothing.
+      </p>
+      <table>
+        <tbody>
+          <tr><th>Stream</th><td>{{ ingest.stream }}</td></tr>
+          <tr><th>Watermark</th><td class="mono">{{ ingest.watermark }}</td></tr>
+          <tr><th>Events observed</th><td>{{ ingest.observed_events }}</td></tr>
+        </tbody>
+      </table>
+    {% else %}
+      <p class="card__hint">
+        Not connected to Hive's read-only database. The pages here still work; budget
+        reconciliation and program names do not.
+      </p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3 class="card__title">{{ ui.icon('group', 20) }} Programs</h3>
+    {% if programs %}
+      <p class="card__hint">Each program carries its own persona document.</p>
+      {% for program in programs %}
+        <div class="list-row">
+          <div class="list-row__main">
+            <p class="list-row__title"><span class="content" dir="auto">{{ program.name }}</span></p>
+          </div>
+          <a class="button button--text" href="/ai/personas/{{ program.id }}">Edit persona</a>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="card__hint">No programs loaded from Hive.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3 class="card__title">{{ ui.icon('history', 20) }} Activity</h3>
+    <p class="card__hint">
+      Every configuration change is recorded with who made it and how far data was permitted to
+      travel at the time.
+    </p>
+    <table>
+      <tbody>
+        <tr><th>Audit entries</th><td>{{ audit_count }}</td></tr>
+        <tr><th>Outputs flagged unhelpful</th><td>{{ unhelpful_count }}</td></tr>
+      </tbody>
+    </table>
+    <div class="actions">
+      <a class="button button--text" href="/ai/audit">Open the log</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

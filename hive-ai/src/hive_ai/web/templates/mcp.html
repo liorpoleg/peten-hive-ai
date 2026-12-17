@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}MCP setup{% endblock %}
+{% block content %}
+<section class="page">
+  <h1>MCP access</h1>
+  <p>The shared HiveMCP account is <code>hive_mcp</code> at Checker (2) clearance.</p>
+  <p><strong>Privacy posture:</strong> tools accept Hive numeric ids only, never names or usernames. Output is staff-facing and free text is scrubbed before it reaches the client.</p>
+  <p><strong>Shared token warning:</strong> every holder acts as <code>hive_mcp</code>; Hive's audit trail cannot distinguish token holders.</p>
+  <h2>Connection</h2>
+  <p>Endpoint: <code>{{ endpoint }}</code></p>
+  <p>Token (generation {{ generation }}): <code id="mcp-token">{{ token }}</code> <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('mcp-token').textContent)">Copy</button></p>
+  <h2>Claude CLI</h2>
+  <pre>claude mcp add --transport http hive-mcp {{ endpoint }} --header "Authorization: Bearer {{ token }}"</pre>
+  <h2>Codex CLI</h2>
+  <p>Set the token in the environment that launches Codex, then register the Streamable HTTP endpoint:</p>
+  <pre>export HIVE_MCP_TOKEN='{{ token }}'
+codex mcp add hive-mcp --url {{ endpoint }} --bearer-token-env-var HIVE_MCP_TOKEN</pre>
+  <p>Use this HTTPS URL directly. Codex rejects an HTTP-to-HTTPS redirect during the MCP handshake.
+    If this deployment uses a private or self-signed certificate, trust its issuing certificate on
+    the machine that runs Codex, then restart Codex.</p>
+  <h2>mcpServers JSON</h2>
+  <pre>{"mcpServers":{"hive-mcp":{"type":"http","url":"{{ endpoint }}","headers":{"Authorization":"Bearer {{ token }}"}}}}</pre>
+  <form method="post" action="/ai/mcp/rotate"><button class="button button--danger" type="submit">Rotate token</button></form>
+</section>
+{% endblock %}

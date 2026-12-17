@@ -1,0 +1,37 @@
+services:
+  core:
+    volumes:
+      - ./core:/core
+    environment:
+      - DEBUG=TRUE
+      - PYDEVD_DISABLE_FILE_VALIDATION=1
+      - OTEL_TRACES_EXPORTER=otlp
+      - OTEL_SDK_DISABLED=false
+    command: supervisord -c supervisord.debug.conf
+    ports:
+      - 3000:3000
+      - 5678:5678
+
+  frontend:
+    build:
+      target: dev
+    ports:
+      - 2999:2999
+    volumes:
+      - ./frontend:/frontend
+      # .yarn (zip cache + PnP metadata) lives in a native volume rather than the
+      # bind mount: large/many-file directories here are unreliable over Docker
+      # Desktop's Windows bind-mount layer (spurious ENOMEM on zip reads and scandir).
+      - frontend_yarn:/frontend/.yarn
+
+  nginx:
+    depends_on:
+      frontend:
+        condition: service_started
+
+  powersync:
+    volumes:
+      - ./images/powersync/streams:/config/streams/
+
+volumes:
+  frontend_yarn:

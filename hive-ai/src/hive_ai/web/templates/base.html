@@ -1,0 +1,74 @@
+{% import "_icons.html" as ui %}
+<!doctype html>
+{#- The chrome is English, matching Hive's own UI. Only course content
+    (program names, personas, prompts, student writing) is Hebrew-first, and
+    every such value is rendered with dir="auto" and .content so it picks its
+    own direction inside this left-to-right page. -#}
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Hive AI{% endblock %} · {{ site_title }}</title>
+    <link rel="icon" href="/static/icon.svg" />
+    <link rel="stylesheet" href="/ai/static/hive-ai.css" />
+    {#- Hive reads its brand colours from the environment, so the sidecar reads
+        the same primary, secondary and app-bar variables and follows a rebrand.
+        Everything else is MUI's fixed dark palette. -#}
+    <style>
+      :root {
+        --brand: {{ brand_color }};
+        --brand-dark: {{ brand_color_dark }};
+        --secondary: {{ secondary_color }};
+        --appbar: {{ appbar_color }};
+      }
+    </style>
+  </head>
+  <body>
+    <header class="appbar">
+      <div class="appbar__brand">
+        <a class="appbar__home" href="/" title="Back to {{ site_title }}">
+          <img class="appbar__logo" src="/static/{{ logo_filename }}" alt="{{ site_title }}" />
+        </a>
+        <span class="appbar__section">AI</span>
+      </div>
+
+      <nav class="tabs" aria-label="Hive AI sections">
+        {% set tabs = [
+          ('/ai/', 'Overview', 'dashboard'),
+          ('/ai/personas', 'Personas', 'group'),
+          ('/ai/prompts', 'Prompts', 'forum'),
+          ('/ai/settings', 'Settings', 'tune'),
+          ('/ai/mcp', 'MCP', 'hub'),
+          ('/ai/audit', 'Audit', 'history'),
+        ] %}
+        {% for href, label, name in tabs %}
+          {% set current = active_tab == href %}
+          <a
+            class="tab"
+            href="{{ href }}"
+            {% if current %}aria-current="page"{% endif %}
+          >
+            {{ ui.icon(name) }}<span>{{ label }}</span>
+            {% if current %}<span class="tab__indicator" aria-hidden="true"></span>{% endif %}
+          </a>
+        {% endfor %}
+      </nav>
+
+      <div class="appbar__actions">
+        {#- The ceiling belongs in the chrome, not on a settings page nobody
+            revisits: it is the one fact that decides whether anything here can
+            reach a model at all, so it stays visible on every desktop screen. -#}
+        <span
+          class="chip {{ 'chip--warning' if ceiling.wire_name != 'in_cluster' else 'chip--on' }}"
+          title="Where student data may travel. Staff own this setting."
+        >
+          {{ ui.icon('public' if ceiling.wire_name == 'public_internet' else 'policy', 14) }}
+          {{ ceiling.wire_name }}
+        </span>
+        <span class="chip appbar__user">{{ user.username }}</span>
+      </div>
+    </header>
+
+    <main>{% block content %}{% endblock %}</main>
+  </body>
+</html>
